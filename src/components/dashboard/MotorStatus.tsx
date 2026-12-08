@@ -69,7 +69,7 @@ export function MotorStatus({ showControlLink = true }: MotorStatusProps) {
           className={cn(
             "bg-gradient-surface flex items-center gap-3.5 rounded-xl border p-4 transition-colors",
             motorActive
-              ? "border-[#377BFF]/45 dark:shadow-[0_0_20px_rgba(40,100,255,0.16)]"
+              ? "border-[#3563FF]/40 dark:border-[#397BFF]/45 dark:shadow-[0_0_20px_rgba(40,117,255,0.18)]"
               : "border-line"
           )}
         >
@@ -77,7 +77,7 @@ export function MotorStatus({ showControlLink = true }: MotorStatusProps) {
             className={cn(
               "flex h-12 w-12 shrink-0 items-center justify-center rounded-full border transition-all",
               motorActive
-                ? "border-transparent bg-gradient-brand text-white shadow-[0_4px_18px_rgba(40,100,255,0.45)]"
+                ? "border-transparent bg-gradient-brand text-white shadow-[0_4px_18px_rgba(40,117,255,0.45)]"
                 : "border-line bg-card text-ink-muted"
             )}
             aria-hidden="true"
@@ -102,7 +102,7 @@ export function MotorStatus({ showControlLink = true }: MotorStatusProps) {
               </span>
             </div>
             <div
-              className="h-2 w-full overflow-hidden rounded-full bg-[#DFE7F4] dark:bg-[#090D18]"
+              className="h-2 w-full overflow-hidden rounded-full bg-[#E1E9F5] dark:bg-[#070D1B]"
               role="progressbar"
               aria-label="Commanded motor PWM output percentage"
               aria-valuemin={0}

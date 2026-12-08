@@ -12,9 +12,7 @@ import {
   WifiOff,
 } from "lucide-react";
 import Link from "next/link";
-import { EcoBreezeLogo } from "@/components/brand/EcoBreezeLogo";
 import { EventLog } from "@/components/dashboard/EventLog";
-import { HumidityChart } from "@/components/dashboard/HumidityChart";
 import { MotorStatus } from "@/components/dashboard/MotorStatus";
 import { SensorCard } from "@/components/dashboard/SensorCard";
 import { TemperatureChart } from "@/components/dashboard/TemperatureChart";
@@ -30,7 +28,7 @@ const CONDITION_META: Record<
   normal: {
     label: "NORMAL",
     variant: "normal",
-    dotClass: "bg-[#2864E8] dark:bg-[#377BFF]",
+    dotClass: "bg-[#3563FF] dark:bg-[#397BFF]",
   },
   warning: {
     label: "WARNING",
@@ -104,13 +102,10 @@ export function SystemOverview() {
       {/* Page Heading */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <div className="flex items-center gap-2">
-            <EcoBreezeLogo className="h-4.5 w-4.5" />
-            <span className="text-[11px] font-semibold uppercase tracking-widest text-electric">
-              ECOBREEZE
-            </span>
-          </div>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-ink">
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-accent">
+            ECOBREEZE
+          </p>
+          <h1 className="mt-0.5 text-2xl font-semibold tracking-tight text-ink">
             System Overview
           </h1>
           <p className="mt-1 text-sm text-ink-muted">
@@ -130,13 +125,13 @@ export function SystemOverview() {
         )}
       </div>
 
-      {/* Hardware Connection Panel when Disconnected */}
+      {/* Hardware Connection Banner when Disconnected */}
       {isHardwareDisconnected && (
         <section aria-label="Hardware connection status">
-          <div className="rounded-2xl bg-gradient-brand p-[1px] shadow-[0_8px_28px_rgba(40,100,255,0.2)]">
+          <div className="rounded-2xl bg-gradient-brand p-[1px] shadow-[0_8px_28px_rgba(40,117,255,0.2)]">
             <div className="bg-gradient-surface flex flex-col justify-between gap-4 rounded-[15px] px-5 py-4 sm:flex-row sm:items-center">
               <div className="flex items-start gap-3.5">
-                <div className="flex h-10.5 w-10.5 shrink-0 items-center justify-center rounded-xl bg-gradient-brand text-white shadow-[0_4px_16px_rgba(40,100,255,0.38)]">
+                <div className="flex h-10.5 w-10.5 shrink-0 items-center justify-center rounded-xl bg-gradient-brand text-white shadow-[0_4px_16px_rgba(40,117,255,0.38)]">
                   <Cpu aria-hidden="true" className="h-5 w-5" />
                 </div>
                 <div>
@@ -170,9 +165,9 @@ export function SystemOverview() {
         </section>
       )}
 
-      {/* A. Layered Midnight-Blue System Status Strip */}
+      {/* Horizontal Status Strip */}
       <section aria-label="System status">
-        <div className="bg-gradient-surface grid grid-cols-2 divide-y divide-line rounded-2xl border border-line shadow-[0_4px_20px_rgba(40,100,232,0.05)] dark:shadow-[inset_0_1px_0_rgba(101,169,255,0.1),0_10px_28px_rgba(3,6,14,0.45)] sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+        <div className="bg-gradient-surface grid grid-cols-2 divide-y divide-line rounded-2xl border border-line shadow-[0_6px_22px_rgba(53,99,255,0.06)] dark:shadow-[inset_0_1px_0_rgba(57,184,255,0.08),0_12px_30px_rgba(4,8,20,0.48)] sm:grid-cols-4 sm:divide-x sm:divide-y-0">
           <div className="flex items-center justify-between gap-2 px-4 py-3.5">
             <span className="text-xs text-ink-muted">Operating Mode</span>
             <Badge variant={operatingMode === "AUTO" ? "info" : "warning"}>
@@ -181,7 +176,7 @@ export function SystemOverview() {
           </div>
 
           <div className="flex items-center justify-between gap-2 px-4 py-3.5">
-            <span className="text-xs text-ink-muted">Hardware</span>
+            <span className="text-xs text-ink-muted">Hardware Connection</span>
             <span className="text-xs font-semibold text-ink">
               {dataSourceMode === "demo" ? "Simulated" : "Disconnected"}
             </span>
@@ -207,7 +202,7 @@ export function SystemOverview() {
           </div>
 
           <div className="flex items-center justify-between gap-2 px-4 py-3.5">
-            <span className="text-xs text-ink-muted">Condition</span>
+            <span className="text-xs text-ink-muted">System Condition</span>
             <Badge variant={conditionInfo.variant}>
               <span
                 aria-hidden="true"
@@ -222,10 +217,10 @@ export function SystemOverview() {
         </div>
       </section>
 
-      {/* B. Three Main Metric Cards */}
+      {/* Three Equally Sized Sensor Cards */}
       <section aria-label="Sensor readings">
         <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-          {/* Card 1 — Temperature */}
+          {/* Temperature Card */}
           <SensorCard
             title="Temperature"
             hardwareLabel="DHT11 Sensor"
@@ -238,6 +233,7 @@ export function SystemOverview() {
             statusLabel={temperatureStatus}
             statusVariant={tempBadgeVariant}
             icon={Thermometer}
+            watermarkKind="temperature"
             accentTone={
               temperatureStatus === "HIGH"
                 ? "critical"
@@ -265,7 +261,7 @@ export function SystemOverview() {
             }
           />
 
-          {/* Card 2 — Humidity */}
+          {/* Humidity Card */}
           <SensorCard
             title="Humidity"
             hardwareLabel="DHT11 Sensor"
@@ -278,6 +274,7 @@ export function SystemOverview() {
             statusLabel={humidityStatus}
             statusVariant={humidityBadgeVariant}
             icon={Waves}
+            watermarkKind="humidity"
             accentTone={
               humidityStatus === "UNAVAILABLE" ? "neutral" : "cyan"
             }
@@ -292,10 +289,10 @@ export function SystemOverview() {
             }
           />
 
-          {/* Card 3 — Motor Status */}
+          {/* Fan Status Card */}
           <SensorCard
-            title="Motor Status"
-            hardwareLabel="12V DC Gear Motor · L298N"
+            title="Fan Status"
+            hardwareLabel="12V DC Gear Motor – L298N"
             value={
               isHardwareDisconnected
                 ? "OFFLINE"
@@ -312,6 +309,7 @@ export function SystemOverview() {
                   : "warning"
             }
             icon={Fan}
+            watermarkKind="fan"
             accentTone={
               isHardwareDisconnected
                 ? "neutral"
@@ -332,25 +330,20 @@ export function SystemOverview() {
         </div>
       </section>
 
-      {/* C & D. Temperature History + Humidity History Charts */}
+      {/* Lower Two-Column Dashboard Section */}
       <section
-        aria-label="Temperature and humidity history charts"
-        className="grid grid-cols-1 gap-5 lg:grid-cols-2"
+        aria-label="Temperature history, fan operation, and recent events"
+        className="grid grid-cols-1 gap-5 xl:grid-cols-12"
       >
-        <TemperatureChart height={320} />
-        <HumidityChart height={320} />
-      </section>
-
-      {/* E & F. Fan Operation Summary + Recent System Events */}
-      <section
-        aria-label="Fan operation summary and recent system events"
-        className="grid grid-cols-1 gap-5 lg:grid-cols-3"
-      >
-        <div className="lg:col-span-1">
-          <MotorStatus />
+        {/* Left: Large Temperature History Graph */}
+        <div className="xl:col-span-7">
+          <TemperatureChart height={410} />
         </div>
-        <div className="lg:col-span-2">
-          <EventLog maxItems={6} />
+
+        {/* Right: Fan Operation Summary + Recent Events */}
+        <div className="flex flex-col gap-5 xl:col-span-5">
+          <MotorStatus />
+          <EventLog maxItems={4} />
         </div>
       </section>
     </div>

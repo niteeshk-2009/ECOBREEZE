@@ -198,7 +198,7 @@ export function TemperatureThreshold({
               savedNotice && (
                 <span
                   role="status"
-                  className="inline-flex items-center gap-1 text-xs font-medium text-[#2869E8] dark:text-[#62B8FF]"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-[#3563FF] dark:text-[#39B8FF]"
                 >
                   <Check aria-hidden="true" className="h-3.5 w-3.5" />
                   Applied

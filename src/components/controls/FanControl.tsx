@@ -88,7 +88,7 @@ export function FanControl() {
       <div className="flex items-start gap-3 rounded-2xl border border-line bg-card px-4 py-3 text-xs text-ink-muted">
         <Info
           aria-hidden="true"
-          className="mt-0.5 h-4 w-4 shrink-0 text-cyan-hl"
+          className="mt-0.5 h-4 w-4 shrink-0 text-accent-secondary"
         />
         <p>
           {isDisconnected
@@ -255,7 +255,7 @@ export function FanControl() {
                     className={cn(
                       "text-xs font-semibold tabular-nums",
                       !isDisconnected && manualControl.motorOn
-                        ? "text-[#2869E8] dark:text-[#62B8FF]"
+                        ? "text-[#3563FF] dark:text-[#39B8FF]"
                         : "text-ink-muted"
                     )}
                   >

@@ -38,7 +38,7 @@ interface TemperatureChartProps {
 }
 
 export function TemperatureChart({
-  height = 320,
+  height = 360,
   title = "Temperature History",
   description = "DHT11 ambient temperature (°C) against fan control thresholds",
 }: TemperatureChartProps) {
@@ -52,13 +52,13 @@ export function TemperatureChart({
     return history.slice(-count);
   }, [history, range]);
 
-  const gridColor = isDark ? "#263552" : "#DFE7F4";
-  const axisColor = isDark ? "#A8B6D0" : "#65738E";
-  const lineColor = isDark ? "#377BFF" : "#2864E8";
-  const gradTop = isDark ? "#245BFF" : "#397BFF";
-  const gradMid = isDark ? "#5148FF" : "#594BFF";
+  const gridColor = isDark ? "#243653" : "#E1E9F5";
+  const axisColor = isDark ? "#9BAECC" : "#64748B";
+  const lineColor = isDark ? "#29A9FF" : "#2499E8";
+  const gradTop = isDark ? "#29A9FF" : "#36A9F5";
+  const gradMid = isDark ? "#397BFF" : "#3563FF";
   const activationColor = isDark ? "#FBBF24" : "#D97706";
-  const deactivationColor = isDark ? "#55C7FF" : "#168DCB";
+  const deactivationColor = isDark ? "#39B8FF" : "#3563FF";
 
   return (
     <Card className="h-full">
@@ -82,7 +82,7 @@ export function TemperatureChart({
                 className={cn(
                   "rounded-lg px-3 py-1 text-xs font-medium transition-all cursor-pointer",
                   range === option.value
-                    ? "bg-gradient-brand text-white shadow-[0_2px_10px_rgba(40,100,255,0.35)]"
+                    ? "bg-gradient-brand text-white shadow-[0_2px_10px_rgba(40,117,255,0.35)]"
                     : "text-ink-muted hover:bg-hover/60 hover:text-ink"
                 )}
               >
@@ -163,12 +163,12 @@ export function TemperatureChart({
                     <stop
                       offset="0%"
                       stopColor={gradTop}
-                      stopOpacity={isDark ? 0.44 : 0.26}
+                      stopOpacity={isDark ? 0.38 : 0.25}
                     />
                     <stop
                       offset="55%"
                       stopColor={gradMid}
-                      stopOpacity={isDark ? 0.18 : 0.1}
+                      stopOpacity={isDark ? 0.16 : 0.09}
                     />
                     <stop
                       offset="100%"
@@ -214,14 +214,14 @@ export function TemperatureChart({
                 />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: isDark ? "#1C2945" : "#FFFFFF",
-                    borderColor: isDark ? "#263552" : "#DFE7F4",
+                    backgroundColor: isDark ? "#16243D" : "#FFFFFF",
+                    borderColor: isDark ? "#243653" : "#E1E9F5",
                     borderRadius: "0.75rem",
-                    color: isDark ? "#F7FAFF" : "#111B32",
+                    color: isDark ? "#F4F7FF" : "#111C35",
                     fontSize: "12px",
                     boxShadow: isDark
-                      ? "0 12px 30px rgba(3, 6, 14, 0.55)"
-                      : "0 6px 20px rgba(40, 100, 232, 0.1)",
+                      ? "0 12px 30px rgba(4, 8, 20, 0.55)"
+                      : "0 6px 20px rgba(53, 99, 255, 0.1)",
                   }}
                   formatter={(value) => [
                     `${Number(value).toFixed(1)} °C`,
@@ -249,7 +249,7 @@ export function TemperatureChart({
                   fill="url(#tempBlueFill)"
                   filter={isDark ? "url(#tempLineGlow)" : undefined}
                   dot={false}
-                  activeDot={{ r: 4.5, fill: "#65A9FF", stroke: lineColor }}
+                  activeDot={{ r: 4.5, fill: "#39B8FF", stroke: lineColor }}
                   isAnimationActive={false}
                 />
               </AreaChart>

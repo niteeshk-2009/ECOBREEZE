@@ -212,7 +212,10 @@ export function SystemSettingsView() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
-            <Monitor aria-hidden="true" className="h-4 w-4 text-cyan-hl" />
+            <Monitor
+              aria-hidden="true"
+              className="h-4 w-4 text-accent-secondary"
+            />
             <span>Appearance</span>
           </CardTitle>
           <CardDescription>

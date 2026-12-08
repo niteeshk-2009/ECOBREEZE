@@ -49,10 +49,10 @@ export function HumidityChart({
     return history.slice(-count);
   }, [history, range]);
 
-  const gridColor = isDark ? "#263552" : "#DFE7F4";
-  const axisColor = isDark ? "#A8B6D0" : "#65738E";
-  const lineColor = isDark ? "#55C7FF" : "#168DCB";
-  const gradEnd = isDark ? "#2864FF" : "#397BFF";
+  const gridColor = isDark ? "#243653" : "#E1E9F5";
+  const axisColor = isDark ? "#9BAECC" : "#64748B";
+  const lineColor = isDark ? "#39B8FF" : "#2499E8";
+  const gradEnd = isDark ? "#397BFF" : "#3563FF";
 
   return (
     <Card className="h-full">
@@ -78,7 +78,7 @@ export function HumidityChart({
                 className={cn(
                   "rounded-lg px-3 py-1 text-xs font-medium transition-all cursor-pointer",
                   range === option.value
-                    ? "bg-gradient-brand text-white shadow-[0_2px_10px_rgba(40,100,255,0.35)]"
+                    ? "bg-gradient-brand text-white shadow-[0_2px_10px_rgba(40,117,255,0.35)]"
                     : "text-ink-muted hover:bg-hover/60 hover:text-ink"
                 )}
               >
@@ -190,14 +190,14 @@ export function HumidityChart({
                 />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: isDark ? "#1C2945" : "#FFFFFF",
-                    borderColor: isDark ? "#263552" : "#DFE7F4",
+                    backgroundColor: isDark ? "#16243D" : "#FFFFFF",
+                    borderColor: isDark ? "#243653" : "#E1E9F5",
                     borderRadius: "0.75rem",
-                    color: isDark ? "#F7FAFF" : "#111B32",
+                    color: isDark ? "#F4F7FF" : "#111C35",
                     fontSize: "12px",
                     boxShadow: isDark
-                      ? "0 12px 30px rgba(3, 6, 14, 0.55)"
-                      : "0 6px 20px rgba(40, 100, 232, 0.1)",
+                      ? "0 12px 30px rgba(4, 8, 20, 0.55)"
+                      : "0 6px 20px rgba(53, 99, 255, 0.1)",
                   }}
                   formatter={(value) => [
                     `${Number(value).toFixed(1)} %`,
@@ -213,7 +213,7 @@ export function HumidityChart({
                   fill="url(#humidityCyanFill)"
                   filter={isDark ? "url(#humLineGlow)" : undefined}
                   dot={false}
-                  activeDot={{ r: 4.5, fill: "#65A9FF", stroke: lineColor }}
+                  activeDot={{ r: 4.5, fill: "#39B8FF", stroke: lineColor }}
                   isAnimationActive={false}
                 />
               </AreaChart>

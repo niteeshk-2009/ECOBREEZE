@@ -5,7 +5,7 @@ interface EcoBreezeLogoProps {
 }
 
 /**
- * Minimal ECOBREEZE mark combining airflow curves and a geometric vane.
+ * Minimal ECOBREEZE airflow mark.
  */
 export function EcoBreezeLogo({ className }: EcoBreezeLogoProps) {
   return (
@@ -23,14 +23,14 @@ export function EcoBreezeLogo({ className }: EcoBreezeLogoProps) {
       />
       <path
         d="M4.5 16.5H20.5C22.433 16.5 24 18.067 24 20C24 21.933 22.433 23.5 20.5 23.5C18.95 23.5 17.635 22.493 17.175 21.1"
-        stroke="var(--accent-cyan)"
+        stroke="var(--accent-secondary)"
         strokeWidth="2.1"
         strokeLinecap="round"
       />
       <path
         d="M6.5 14H13.5C13.5 14 11.75 10.75 9 10.75C7.15 10.75 5.95 12.1 6.5 14Z"
-        fill="var(--accent-secondary)"
-        fillOpacity="0.26"
+        fill="var(--accent-primary)"
+        fillOpacity="0.22"
         stroke="var(--accent-primary)"
         strokeWidth="1.4"
         strokeLinejoin="round"

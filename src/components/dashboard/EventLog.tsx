@@ -59,7 +59,7 @@ export function EventLog({
   const visibleEvents: SystemEvent[] = events.slice(0, maxItems);
 
   return (
-    <Card className="h-full">
+    <Card className="flex flex-1 flex-col">
       <CardHeader className="flex flex-row items-start justify-between gap-2">
         <div>
           <CardTitle className="text-base">{title}</CardTitle>
@@ -74,9 +74,9 @@ export function EventLog({
         </Badge>
       </CardHeader>
 
-      <CardContent>
+      <CardContent className="flex flex-1 flex-col">
         {dataSourceMode === "hardware" ? (
-          <div className="bg-gradient-surface flex h-56 flex-col items-center justify-center rounded-xl border border-dashed border-line px-4 text-center">
+          <div className="bg-gradient-surface flex min-h-36 flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-line px-4 text-center">
             <WifiOff
               aria-hidden="true"
               className="mb-2 h-5 w-5 text-ink-subtle"
@@ -86,11 +86,10 @@ export function EventLog({
             </p>
             <p className="mt-1 max-w-sm text-xs text-ink-muted">
               No actual hardware events recorded while ESP32-S2 is offline.
-              Simulated events are not displayed in Hardware Mode.
             </p>
           </div>
         ) : visibleEvents.length === 0 ? (
-          <div className="bg-gradient-surface flex h-56 flex-col items-center justify-center rounded-xl border border-dashed border-line px-4 text-center">
+          <div className="bg-gradient-surface flex min-h-36 flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-line px-4 text-center">
             <p className="text-sm font-medium text-ink">No Events Recorded</p>
             <p className="mt-1 text-xs text-ink-muted">
               Events appear when thresholds, modes, or sensor states change.

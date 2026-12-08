@@ -137,7 +137,7 @@ export function TemperatureMonitor() {
                   </span>
                   <Waves
                     aria-hidden="true"
-                    className="h-3.5 w-3.5 text-cyan-hl"
+                    className="h-3.5 w-3.5 text-accent-secondary"
                   />
                 </div>
                 <div className="mt-2 flex items-baseline gap-1">
@@ -173,7 +173,7 @@ export function TemperatureMonitor() {
               <span className="inline-flex items-center gap-1.5">
                 <span
                   aria-hidden="true"
-                  className="h-2 w-2 rounded-full bg-[#2869E8] dark:bg-[#397BFF]"
+                  className="h-2 w-2 rounded-full bg-[#3563FF] dark:bg-[#397BFF]"
                 />
                 NORMAL (&lt;{" "}
                 {Math.max(

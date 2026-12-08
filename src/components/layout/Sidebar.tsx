@@ -48,9 +48,9 @@ export function Sidebar({
                 aria-current={isActive ? "page" : undefined}
                 title={isCollapsed ? item.label : undefined}
                 className={cn(
-                  "group relative flex min-h-10.5 items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-all",
+                  "group relative flex min-h-10.5 items-center gap-3 rounded-xl px-3.5 py-2 text-sm font-medium transition-all",
                   isActive
-                    ? "bg-gradient-brand text-white shadow-[0_6px_22px_rgba(40,100,255,0.42)]"
+                    ? "bg-gradient-brand text-white shadow-[0_6px_20px_rgba(40,117,255,0.38)]"
                     : "text-ink-muted hover:bg-hover hover:text-ink",
                   isCollapsed && "justify-center px-2"
                 )}
@@ -58,7 +58,7 @@ export function Sidebar({
                 <Icon
                   aria-hidden="true"
                   className={cn(
-                    "h-4 w-4 shrink-0 transition-colors",
+                    "h-4.5 w-4.5 shrink-0 transition-colors",
                     isActive
                       ? "text-white"
                       : "text-ink-muted group-hover:text-ink"
@@ -88,10 +88,7 @@ export function Sidebar({
             : undefined
         }
       >
-        <Cpu
-          aria-hidden="true"
-          className="h-4 w-4 shrink-0 text-electric"
-        />
+        <Cpu aria-hidden="true" className="h-4 w-4 shrink-0 text-accent" />
         {!isCollapsed && (
           <div className="min-w-0 flex-1">
             <p className="truncate text-xs font-semibold text-ink">ESP32-S2</p>
@@ -111,21 +108,21 @@ export function Sidebar({
         aria-label="Sidebar navigation"
         className={cn(
           "hidden lg:flex lg:flex-col lg:shrink-0 border-r border-line bg-sidebar transition-[width] duration-200 ease-out",
-          collapsed ? "lg:w-[70px]" : "lg:w-62"
+          collapsed ? "lg:w-[72px]" : "lg:w-64"
         )}
       >
         <div
           className={cn(
-            "flex h-15 items-center border-b border-line px-3.5",
+            "flex h-16 items-center border-b border-line px-4",
             collapsed ? "justify-center" : "justify-between"
           )}
         >
           <Link
             href="/"
-            className="flex items-center gap-2.5 rounded-md py-1"
+            className="flex items-center gap-3 rounded-md py-1"
             aria-label="ECOBREEZE Home"
           >
-            <div className="flex h-8.5 w-8.5 shrink-0 items-center justify-center rounded-xl border border-line bg-card-secondary shadow-[0_2px_10px_rgba(40,100,255,0.14)]">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-line bg-card-secondary shadow-[0_2px_10px_rgba(40,117,255,0.12)]">
               <EcoBreezeLogo className="h-5 w-5" />
             </div>
             {!collapsed && (
@@ -134,7 +131,7 @@ export function Sidebar({
                   ECOBREEZE
                 </span>
                 <span className="mt-1 block text-[10px] font-medium uppercase tracking-wider text-ink-muted">
-                  Smart Cooling
+                  SMART COOLING
                 </span>
               </div>
             )}
@@ -165,18 +162,18 @@ export function Sidebar({
           aria-label="Navigation menu"
         >
           <div
-            className="fixed inset-0 bg-[#050811]/75 backdrop-blur-[2px]"
+            className="fixed inset-0 bg-[#050814]/75 backdrop-blur-[2px]"
             onClick={onCloseMobile}
             aria-hidden="true"
           />
           <aside className="relative z-10 flex w-64 max-w-[82vw] flex-col border-r border-line bg-sidebar shadow-2xl">
-            <div className="flex h-15 items-center justify-between border-b border-line px-4">
+            <div className="flex h-16 items-center justify-between border-b border-line px-4">
               <Link
                 href="/"
                 onClick={onCloseMobile}
-                className="flex items-center gap-2.5"
+                className="flex items-center gap-3"
               >
-                <div className="flex h-8.5 w-8.5 items-center justify-center rounded-xl border border-line bg-card-secondary">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-line bg-card-secondary">
                   <EcoBreezeLogo className="h-5 w-5" />
                 </div>
                 <div className="leading-none">
@@ -184,7 +181,7 @@ export function Sidebar({
                     ECOBREEZE
                   </span>
                   <span className="mt-1 block text-[10px] font-medium uppercase tracking-wider text-ink-muted">
-                    Smart Cooling
+                    SMART COOLING
                   </span>
                 </div>
               </Link>
