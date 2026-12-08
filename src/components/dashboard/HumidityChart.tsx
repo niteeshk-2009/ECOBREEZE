@@ -1,0 +1,172 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import {
+  Area,
+  AreaChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { useSimulation } from "@/hooks/useSimulation";
+import { useTheme } from "@/hooks/useTheme";
+import { cn } from "@/lib/utils";
+import type { TimeRangeOption } from "@/types/sensor";
+
+const TIME_RANGES: { value: TimeRangeOption; label: string; points: number }[] =
+  [
+    { value: "1h", label: "1h", points: 12 },
+    { value: "6h", label: "6h", points: 72 },
+    { value: "24h", label: "24h", points: 288 },
+  ];
+
+interface HumidityChartProps {
+  height?: number;
+  defaultRange?: TimeRangeOption;
+}
+
+export function HumidityChart({
+  height = 220,
+  defaultRange = "6h",
+}: HumidityChartProps) {
+  const [range, setRange] = useState<TimeRangeOption>(defaultRange);
+  const { history, dataSourceMode } = useSimulation();
+  const { isDark, mounted } = useTheme();
+
+  const visibleData = useMemo(() => {
+    const selected = TIME_RANGES.find((r) => r.value === range);
+    const count = selected?.points ?? 72;
+    return history.slice(-count);
+  }, [history, range]);
+
+  const gridColor = isDark ? "rgba(148, 163, 184, 0.12)" : "#E2E8F0";
+  const axisColor = isDark ? "#94A3B8" : "#64748B";
+  const lineColor = isDark ? "#14B8A6" : "#0D9488";
+
+  return (
+    <Card className="h-full">
+      <CardHeader className="flex flex-row items-center justify-between gap-2">
+        <div className="min-w-0">
+          <CardTitle>Humidity History (DHT11)</CardTitle>
+          <CardDescription>
+            Simulated relative humidity (%) trend
+          </CardDescription>
+        </div>
+        <div
+          className="inline-flex shrink-0 rounded-lg border border-line bg-elevated p-0.5"
+          role="group"
+          aria-label="Humidity chart time range"
+        >
+          {TIME_RANGES.map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              onClick={() => setRange(option.value)}
+              aria-pressed={range === option.value}
+              className={cn(
+                "rounded-md px-2 py-1 text-xs font-medium transition-colors cursor-pointer",
+                range === option.value
+                  ? "bg-card text-ink shadow-2xs border border-line"
+                  : "text-ink-muted hover:text-ink border border-transparent"
+              )}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
+      </CardHeader>
+
+      <CardContent>
+        {dataSourceMode === "hardware" ? (
+          <div
+            style={{ height }}
+            className="flex flex-col items-center justify-center rounded-lg border border-dashed border-line bg-elevated/50 px-4 text-center"
+          >
+            <p className="text-sm font-medium text-ink">
+              Humidity Telemetry Unavailable
+            </p>
+            <p className="mt-1 text-xs text-ink-muted">
+              DHT11 sensor is disconnected in Hardware Mode.
+            </p>
+          </div>
+        ) : !mounted ? (
+          <div
+            style={{ height }}
+            className="animate-pulse rounded-lg bg-elevated/60"
+            aria-label="Loading humidity chart"
+          />
+        ) : (
+          <div style={{ width: "100%", height }}>
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart
+                data={visibleData}
+                margin={{ top: 10, right: 12, left: 0, bottom: 6 }}
+              >
+                <defs>
+                  <linearGradient id="humidityFill" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor={lineColor} stopOpacity={0.22} />
+                    <stop offset="95%" stopColor={lineColor} stopOpacity={0.0} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid
+                  strokeDasharray="3 3"
+                  stroke={gridColor}
+                  vertical={false}
+                />
+                <XAxis
+                  dataKey="label"
+                  stroke={axisColor}
+                  fontSize={11}
+                  tickLine={false}
+                  axisLine={{ stroke: gridColor }}
+                  minTickGap={30}
+                />
+                <YAxis
+                  stroke={axisColor}
+                  fontSize={11}
+                  tickLine={false}
+                  axisLine={false}
+                  domain={[25, 90]}
+                  tickFormatter={(v) => `${v}%`}
+                  width={36}
+                />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: isDark ? "#1B293B" : "#FFFFFF",
+                    borderColor: isDark ? "rgba(148,163,184,0.22)" : "#E2E8F0",
+                    borderRadius: "0.5rem",
+                    color: isDark ? "#F1F5F9" : "#172033",
+                    fontSize: "12px",
+                  }}
+                  formatter={(value) => [
+                    `${Number(value).toFixed(1)} %`,
+                    "Humidity (Sim)",
+                  ]}
+                  labelFormatter={(label) => `Time: ${label}`}
+                />
+                <Area
+                  type="monotone"
+                  dataKey="humidityPercent"
+                  stroke={lineColor}
+                  strokeWidth={2}
+                  fill="url(#humidityFill)"
+                  dot={false}
+                  isAnimationActive={false}
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
