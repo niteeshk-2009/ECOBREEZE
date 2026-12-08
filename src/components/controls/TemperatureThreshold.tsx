@@ -88,7 +88,7 @@ export function TemperatureThreshold({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{title}</CardTitle>
+        <CardTitle className="text-base">{title}</CardTitle>
         <CardDescription>{description}</CardDescription>
       </CardHeader>
       <CardContent>
@@ -145,7 +145,7 @@ export function TemperatureThreshold({
             <div
               id={errorId}
               role="alert"
-              className="flex items-start gap-2 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-700 dark:text-rose-300"
+              className="flex items-start gap-2 rounded-lg border border-[#DC2626]/30 bg-[#DC2626]/10 px-3 py-2 text-xs text-[#DC2626] dark:border-[#FB7185]/30 dark:bg-[#FB7185]/10 dark:text-[#FB7185]"
             >
               <AlertCircle
                 aria-hidden="true"
@@ -155,7 +155,7 @@ export function TemperatureThreshold({
             </div>
           )}
 
-          <div className="rounded-lg border border-line bg-elevated/60 px-3.5 py-2.5 text-xs text-ink-muted">
+          <div className="rounded-lg border border-line bg-elevated/60 dark:bg-elevated/50 px-3.5 py-2.5 text-xs text-ink-muted">
             <span className="font-medium text-ink">Hysteresis Deadband: </span>
             Between{" "}
             <span className="font-medium text-ink tabular-nums">
@@ -170,7 +170,7 @@ export function TemperatureThreshold({
 
           <div className="flex flex-wrap items-center gap-2.5">
             <Button type="submit" size="sm">
-              Apply Thresholds
+              Apply Changes
             </Button>
             <Button
               type="button"
@@ -184,7 +184,7 @@ export function TemperatureThreshold({
             {savedNotice && (
               <span
                 role="status"
-                className="inline-flex items-center gap-1 text-xs font-medium text-emerald-600 dark:text-emerald-400"
+                className="inline-flex items-center gap-1 text-xs font-medium text-[#059669] dark:text-[#34F5A3]"
               >
                 <Check aria-hidden="true" className="h-3.5 w-3.5" />
                 Applied to simulation

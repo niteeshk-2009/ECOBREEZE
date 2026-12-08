@@ -7,8 +7,10 @@
   --font-mono: var(--font-geist-mono);
   --color-main: var(--bg-main);
   --color-sidebar: var(--bg-sidebar);
+  --color-topbar: var(--bg-topbar);
   --color-card: var(--bg-card);
   --color-elevated: var(--bg-elevated);
+  --color-hover: var(--bg-hover);
   --color-accent: var(--accent-primary);
   --color-accent-ink: var(--accent-ink);
   --color-accent-secondary: var(--accent-secondary);
@@ -18,25 +20,29 @@
   --color-success: var(--status-success);
   --color-warning: var(--status-warning);
   --color-critical: var(--status-critical);
+  --color-info: var(--status-info);
 }
 
 :root {
   color-scheme: light;
-  --bg-main: #f5f7fa;
+  --bg-main: #f4f8f5;
   --bg-sidebar: #ffffff;
+  --bg-topbar: #ffffff;
   --bg-card: #ffffff;
-  --bg-elevated: #f8fafc;
-  --accent-primary: #0f766e;
+  --bg-elevated: #ecfdf5;
+  --bg-hover: #e3f7ec;
+  --accent-primary: #059669;
   --accent-ink: #ffffff;
   --accent-secondary: #0891b2;
-  --text-primary: #172033;
-  --text-secondary: #64748b;
-  --border-subtle: #e8edf3;
-  --status-success: #16a34a;
+  --text-primary: #102a23;
+  --text-secondary: #527367;
+  --border-subtle: #dcebe2;
+  --status-success: #059669;
   --status-warning: #d97706;
   --status-critical: #dc2626;
-  --scrollbar-track: #eef2f6;
-  --scrollbar-thumb: #cbd5e1;
+  --status-info: #0891b2;
+  --scrollbar-track: #eaf2ed;
+  --scrollbar-thumb: #b4cec0;
   --target-size: 24px;
   accent-color: var(--accent-primary);
   scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
@@ -44,21 +50,24 @@
 
 .dark {
   color-scheme: dark;
-  --bg-main: #111827;
-  --bg-sidebar: #151e2d;
-  --bg-card: #1b2636;
-  --bg-elevated: #243247;
-  --accent-primary: #2dd4bf;
-  --accent-ink: #0f172a;
-  --accent-secondary: #38bdf8;
-  --text-primary: #f1f5f9;
-  --text-secondary: #9cafc3;
-  --border-subtle: #2b394b;
-  --status-success: #22c55e;
-  --status-warning: #f59e0b;
-  --status-critical: #ef4444;
-  --scrollbar-track: #151e2d;
-  --scrollbar-thumb: #334155;
+  --bg-main: #050b0a;
+  --bg-sidebar: #080f0c;
+  --bg-topbar: #080f0c;
+  --bg-card: #101d18;
+  --bg-elevated: #16271f;
+  --bg-hover: #1b3026;
+  --accent-primary: #34f5a3;
+  --accent-ink: #050b0a;
+  --accent-secondary: #38ddf5;
+  --text-primary: #f0fff7;
+  --text-secondary: #9bb6a8;
+  --border-subtle: #1d3429;
+  --status-success: #34f5a3;
+  --status-warning: #fbbf24;
+  --status-critical: #fb7185;
+  --status-info: #38ddf5;
+  --scrollbar-track: #080f0c;
+  --scrollbar-thumb: #1d3429;
   accent-color: var(--accent-primary);
   scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
 }

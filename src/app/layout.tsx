@@ -16,9 +16,12 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "SMART FAN — Automatic Fan Monitoring & Control",
+  title: {
+    default: "ECOBREEZE | Smart Cooling Dashboard",
+    template: "%s | ECOBREEZE",
+  },
   description:
-    "Industrial IoT dashboard for the ESP32-S2 Temperature-Controlled Automatic Fan System.",
+    "ECOBREEZE — Smart Temperature-Controlled Cooling System monitoring and fan control dashboard.",
   other: {
     "color-scheme": "light dark",
   },

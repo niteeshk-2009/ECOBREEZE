@@ -1,6 +1,6 @@
-# SMART FAN — Temperature-Controlled Automatic Fan Dashboard
+# ECOBREEZE — Smart Temperature-Controlled Cooling System
 
-An industrial IoT monitoring and control interface for an **ESP32-S2 Temperature-Controlled Automatic Fan System**.
+**ECOBREEZE** is a smart temperature-controlled automatic fan monitoring and control dashboard built with Next.js, TypeScript, Tailwind CSS, Recharts, Framer Motion, and `next-themes`.
 
 > **Current Development Status: Frontend Demo (`DEMO`)**
 >
@@ -30,10 +30,10 @@ The dashboard is strictly scoped to the verified project hardware:
 - **Language:** TypeScript
 - **Styling:** Tailwind CSS v4
 - **UI Primitives:** shadcn/ui-style components (Radix UI + CVA)
-- **Icons:** Lucide React
+- **Icons:** Lucide React + custom ECOBREEZE SVG mark
 - **Charts:** Recharts
 - **Animations:** Framer Motion + reduced-motion-safe CSS transitions
-- **Theme Management:** `next-themes` (Light primary theme + Dark theme)
+- **Theme Management:** `next-themes` (Emerald/Cyan Light Mode & AMOLED Green-Black Dark Mode)
 - **Deployment Target:** Vercel
 - **Version Control:** GitHub
 
@@ -41,7 +41,7 @@ The dashboard is strictly scoped to the verified project hardware:
 
 ## Features
 
-- **Overview (`/`):** System status summary (`AUTO`/`MANUAL`, hardware status, motor ON/OFF, system condition), 3 balanced sensor cards (Temperature, Humidity, Motor Status), `1h`/`6h`/`24h` temperature history chart with activation/deactivation reference lines, compact fan operation summary, and recent system events.
+- **Overview (`/`):** ECOBREEZE system status summary (`AUTO`/`MANUAL`, hardware status, motor ON/OFF, system condition), 3 balanced sensor cards (Temperature, Humidity, Motor Status), `1h`/`6h`/`24h` temperature history chart with activation/deactivation reference lines, compact fan operation summary, and recent system events.
 - **Temperature (`/temperature`):** Live DHT11 temperature & humidity readings, `NORMAL / WARNING / HIGH` classification, accessible hysteresis threshold configuration, and side-by-side temperature and humidity trend charts.
 - **Fan Control (`/fan-control`):** Clearly separated **AUTO** (temperature hysteresis regulation) and **MANUAL** (ON/OFF switch and `0%–100%` commanded PWM override) controls with live motor summary.
 - **Settings (`/settings`):** Temperature threshold configuration with validation, default operating mode & Celsius display preferences, Demo Simulation controls (enable/disable, Pause, Resume, Reset), and Light/Dark/System theme selection.
@@ -72,9 +72,9 @@ npm run build
 ```bash
 git init
 git add .
-git commit -m "SMART FAN dashboard"
+git commit -m "ECOBREEZE smart cooling dashboard"
 git branch -M main
-git remote add origin https://github.com/<your-username>/smart-fan-dashboard.git
+git remote add origin https://github.com/<your-username>/ecobreeze-dashboard.git
 git push -u origin main
 ```
 

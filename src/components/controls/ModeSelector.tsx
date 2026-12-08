@@ -50,15 +50,15 @@ export function ModeSelector() {
             className={cn(
               "flex items-start gap-3 rounded-xl border p-4 text-left transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-50",
               selected
-                ? "border-accent bg-elevated shadow-xs"
-                : "border-line bg-card hover:bg-elevated/60"
+                ? "border-accent bg-elevated shadow-2xs dark:shadow-[0_0_14px_rgba(52,245,163,0.12)]"
+                : "border-line bg-card hover:bg-hover"
             )}
           >
             <div
               className={cn(
                 "mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border",
                 selected
-                  ? "border-accent/40 bg-cyan-500/15 text-accent"
+                  ? "border-accent/35 bg-accent/12 text-accent"
                   : "border-line bg-elevated text-ink-muted"
               )}
             >

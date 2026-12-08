@@ -48,9 +48,9 @@ export function HumidityChart({
     return history.slice(-count);
   }, [history, range]);
 
-  const gridColor = isDark ? "#2B394B" : "#E8EDF3";
-  const axisColor = isDark ? "#9CAFC3" : "#64748B";
-  const lineColor = isDark ? "#38BDF8" : "#0891B2";
+  const gridColor = isDark ? "#1D3429" : "#DCEBE2";
+  const axisColor = isDark ? "#9BB6A8" : "#527367";
+  const lineColor = isDark ? "#38DDF5" : "#0891B2";
 
   return (
     <Card className="h-full">
@@ -113,7 +113,7 @@ export function HumidityChart({
               >
                 <defs>
                   <linearGradient id="humidityFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor={lineColor} stopOpacity={0.18} />
+                    <stop offset="5%" stopColor={lineColor} stopOpacity={0.16} />
                     <stop offset="95%" stopColor={lineColor} stopOpacity={0.0} />
                   </linearGradient>
                 </defs>
@@ -141,12 +141,14 @@ export function HumidityChart({
                 />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: isDark ? "#243247" : "#FFFFFF",
-                    borderColor: isDark ? "#2B394B" : "#E8EDF3",
+                    backgroundColor: isDark ? "#16271F" : "#FFFFFF",
+                    borderColor: isDark ? "#1D3429" : "#DCEBE2",
                     borderRadius: "0.5rem",
-                    color: isDark ? "#F1F5F9" : "#172033",
+                    color: isDark ? "#F0FFF7" : "#102A23",
                     fontSize: "12px",
-                    boxShadow: "0 4px 12px rgba(15, 23, 42, 0.08)",
+                    boxShadow: isDark
+                      ? "0 8px 24px rgba(0, 0, 0, 0.45)"
+                      : "0 4px 12px rgba(16, 42, 35, 0.08)",
                   }}
                   formatter={(value) => [
                     `${Number(value).toFixed(1)} %`,

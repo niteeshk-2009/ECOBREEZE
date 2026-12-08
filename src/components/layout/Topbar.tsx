@@ -2,6 +2,7 @@
 
 import { Menu, Moon, PanelLeft, Sun, WifiOff } from "lucide-react";
 import { usePathname } from "next/navigation";
+import { EcoBreezeLogo } from "@/components/brand/EcoBreezeLogo";
 import { getPageTitle } from "@/components/layout/nav-items";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -23,7 +24,7 @@ export function Topbar({
   const { dataSourceMode } = useSimulation();
 
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-sidebar/95 backdrop-blur-xs">
+    <header className="sticky top-0 z-30 border-b border-line bg-topbar/95 backdrop-blur-xs">
       <div className="flex h-14 items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
         <div className="flex min-w-0 items-center gap-2.5">
           {/* Mobile menu trigger */}
@@ -48,9 +49,21 @@ export function Topbar({
             <PanelLeft aria-hidden="true" className="h-4 w-4" />
           </Button>
 
-          <span className="truncate text-sm font-medium text-ink">
-            {pageTitle}
-          </span>
+          <div className="flex min-w-0 items-center gap-2">
+            <EcoBreezeLogo className="h-4.5 w-4.5 shrink-0 lg:hidden" />
+            <span className="text-xs font-semibold tracking-wider text-ink lg:hidden">
+              ECOBREEZE
+            </span>
+            <span
+              className="text-xs text-ink-muted lg:hidden"
+              aria-hidden="true"
+            >
+              /
+            </span>
+            <span className="truncate text-sm font-medium text-ink">
+              {pageTitle}
+            </span>
+          </div>
         </div>
 
         <div className="flex items-center gap-2">
@@ -79,12 +92,12 @@ export function Topbar({
           >
             {mounted ? (
               isDark ? (
-                <Sun aria-hidden="true" className="h-4 w-4 text-amber-400" />
+                <Sun aria-hidden="true" className="h-4 w-4 text-[#FBBF24]" />
               ) : (
-                <Moon aria-hidden="true" className="h-4 w-4 text-slate-600" />
+                <Moon aria-hidden="true" className="h-4 w-4 text-[#102A23]" />
               )
             ) : (
-              <Moon aria-hidden="true" className="h-4 w-4" />
+              <Moon aria-hidden="true" className="h-4 w-4 text-[#102A23]" />
             )}
           </Button>
         </div>

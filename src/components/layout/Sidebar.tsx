@@ -1,9 +1,10 @@
 "use client";
 
-import { ChevronLeft, Cpu, Fan, X } from "lucide-react";
+import { ChevronLeft, Cpu, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
+import { EcoBreezeLogo } from "@/components/brand/EcoBreezeLogo";
 import { NAV_ITEMS } from "@/components/layout/nav-items";
 import { cn } from "@/lib/utils";
 
@@ -47,8 +48,8 @@ export function Sidebar({
                 className={cn(
                   "group relative flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
                   isActive
-                    ? "bg-elevated text-ink"
-                    : "text-ink-muted hover:bg-elevated/60 hover:text-ink",
+                    ? "bg-elevated text-ink border border-line"
+                    : "text-ink-muted hover:bg-hover hover:text-ink border border-transparent",
                   isCollapsed && "justify-center px-2"
                 )}
               >
@@ -82,7 +83,7 @@ export function Sidebar({
     <div className="border-t border-line p-3">
       <div
         className={cn(
-          "flex items-center gap-2.5 rounded-lg bg-elevated px-2.5 py-2",
+          "flex items-center gap-2.5 rounded-lg border border-line bg-elevated px-2.5 py-2",
           isCollapsed && "justify-center px-1.5"
         )}
         title={isCollapsed ? "ESP32-S2: Disconnected" : undefined}
@@ -117,18 +118,18 @@ export function Sidebar({
           <Link
             href="/"
             className="flex items-center gap-2.5 rounded-md py-1"
-            aria-label="SMART FAN Home"
+            aria-label="ECOBREEZE Home"
           >
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent/10 text-accent border border-accent/20">
-              <Fan aria-hidden="true" className="h-4 w-4" />
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-line bg-elevated">
+              <EcoBreezeLogo className="h-5 w-5" />
             </div>
             {!collapsed && (
               <div className="leading-none">
-                <span className="block text-sm font-semibold tracking-wide text-ink">
-                  SMART FAN
+                <span className="block text-sm font-semibold tracking-wider text-ink">
+                  ECOBREEZE
                 </span>
                 <span className="mt-1 block text-[10px] font-medium uppercase tracking-wider text-ink-muted">
-                  IoT Monitor
+                  Smart Cooling
                 </span>
               </div>
             )}
@@ -139,7 +140,7 @@ export function Sidebar({
               type="button"
               onClick={onToggleCollapse}
               aria-label="Collapse sidebar"
-              className="flex h-7 w-7 items-center justify-center rounded-md text-ink-muted hover:bg-elevated hover:text-ink transition-colors cursor-pointer"
+              className="flex h-7 w-7 items-center justify-center rounded-md text-ink-muted hover:bg-hover hover:text-ink transition-colors cursor-pointer"
             >
               <ChevronLeft aria-hidden="true" className="h-4 w-4" />
             </button>
@@ -159,7 +160,7 @@ export function Sidebar({
           aria-label="Navigation menu"
         >
           <div
-            className="fixed inset-0 bg-slate-950/50 backdrop-blur-[1px]"
+            className="fixed inset-0 bg-black/65 backdrop-blur-[1px]"
             onClick={onCloseMobile}
             aria-hidden="true"
           />
@@ -170,15 +171,15 @@ export function Sidebar({
                 onClick={onCloseMobile}
                 className="flex items-center gap-2.5"
               >
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent/10 text-accent border border-accent/20">
-                  <Fan aria-hidden="true" className="h-4 w-4" />
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-elevated">
+                  <EcoBreezeLogo className="h-5 w-5" />
                 </div>
                 <div className="leading-none">
-                  <span className="block text-sm font-semibold tracking-wide text-ink">
-                    SMART FAN
+                  <span className="block text-sm font-semibold tracking-wider text-ink">
+                    ECOBREEZE
                   </span>
                   <span className="mt-1 block text-[10px] font-medium uppercase tracking-wider text-ink-muted">
-                    IoT Monitor
+                    Smart Cooling
                   </span>
                 </div>
               </Link>
@@ -186,7 +187,7 @@ export function Sidebar({
                 type="button"
                 onClick={onCloseMobile}
                 aria-label="Close navigation menu"
-                className="flex h-8 w-8 items-center justify-center rounded-lg text-ink-muted hover:bg-elevated hover:text-ink cursor-pointer"
+                className="flex h-8 w-8 items-center justify-center rounded-lg text-ink-muted hover:bg-hover hover:text-ink cursor-pointer"
               >
                 <X aria-hidden="true" className="h-4 w-4" />
               </button>

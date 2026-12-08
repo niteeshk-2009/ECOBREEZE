@@ -105,7 +105,7 @@ export function SystemSettingsView() {
                       "rounded-lg border px-3 py-2.5 text-xs font-semibold transition-colors cursor-pointer",
                       config.defaultOperatingMode === mode
                         ? "border-accent bg-elevated text-ink"
-                        : "border-line bg-card text-ink-muted hover:text-ink"
+                        : "border-line bg-card text-ink-muted hover:bg-hover hover:text-ink"
                     )}
                   >
                     {mode}
@@ -114,7 +114,7 @@ export function SystemSettingsView() {
               </div>
             </div>
 
-            <div className="flex items-center justify-between rounded-lg border border-line bg-elevated/60 px-4 py-3">
+            <div className="flex items-center justify-between rounded-lg border border-line bg-elevated/60 dark:bg-elevated/50 px-4 py-3">
               <div>
                 <p className="text-xs font-semibold text-ink">
                   Temperature Display Unit
@@ -137,7 +137,15 @@ export function SystemSettingsView() {
                 Manage frontend telemetry simulation state
               </CardDescription>
             </div>
-            <Badge variant={dataSourceMode === "demo" ? "info" : "inactive"}>
+            <Badge
+              variant={
+                dataSourceMode === "demo"
+                  ? isRunning
+                    ? "normal"
+                    : "warning"
+                  : "inactive"
+              }
+            >
               {dataSourceMode === "demo"
                 ? isRunning
                   ? "Running"
@@ -147,7 +155,7 @@ export function SystemSettingsView() {
           </CardHeader>
 
           <CardContent className="space-y-4">
-            <div className="flex items-center justify-between gap-3 rounded-lg border border-line bg-elevated/60 px-4 py-3">
+            <div className="flex items-center justify-between gap-3 rounded-lg border border-line bg-elevated/60 dark:bg-elevated/50 px-4 py-3">
               <div>
                 <Label
                   htmlFor="demo-sim-toggle"
@@ -235,7 +243,7 @@ export function SystemSettingsView() {
                     "flex items-center justify-center gap-2 rounded-lg border px-3 py-2.5 text-xs font-medium transition-colors cursor-pointer",
                     active
                       ? "border-accent bg-elevated text-ink"
-                      : "border-line bg-card text-ink-muted hover:text-ink"
+                      : "border-line bg-card text-ink-muted hover:bg-hover hover:text-ink"
                   )}
                 >
                   <Icon aria-hidden="true" className="h-4 w-4" />

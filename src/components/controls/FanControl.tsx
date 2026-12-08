@@ -77,7 +77,10 @@ export function FanControl() {
 
       {/* Simulation / Hardware Status Notice */}
       <div className="flex items-start gap-3 rounded-xl border border-line bg-card px-4 py-3 text-xs text-ink-muted">
-        <Info aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
+        <Info
+          aria-hidden="true"
+          className="mt-0.5 h-4 w-4 shrink-0 text-accent-secondary"
+        />
         <p>
           {isDisconnected
             ? "Hardware is disconnected. Fan controls are disabled until an ESP32-S2 connection is established or Demo Simulation is enabled in Settings."
@@ -96,7 +99,7 @@ export function FanControl() {
         <div
           className={cn(
             "space-y-5 xl:col-span-4 transition-opacity",
-            !isAuto && "opacity-65"
+            !isAuto && "opacity-60"
           )}
         >
           <Card className={cn(isAuto && "border-accent/50")}>
@@ -110,7 +113,7 @@ export function FanControl() {
                   Temperature-driven hysteresis control
                 </CardDescription>
               </div>
-              <Badge variant={isAuto ? "info" : "inactive"}>
+              <Badge variant={isAuto ? "normal" : "inactive"}>
                 {isAuto ? "ACTIVE" : "INACTIVE"}
               </Badge>
             </CardHeader>
@@ -133,7 +136,7 @@ export function FanControl() {
                 </div>
               </div>
 
-              <p className="rounded-lg border border-line bg-elevated/50 px-3.5 py-2.5 text-xs text-ink-muted">
+              <p className="rounded-lg border border-line bg-elevated/60 dark:bg-elevated/40 px-3.5 py-2.5 text-xs text-ink-muted">
                 {autoPhaseDetails[autoControlPhase].description}
               </p>
             </CardContent>
@@ -149,10 +152,15 @@ export function FanControl() {
         <div
           className={cn(
             "xl:col-span-4 transition-opacity",
-            !isManual && "opacity-65"
+            !isManual && "opacity-60"
           )}
         >
-          <Card className={cn("h-full", isManual && "border-amber-500/50")}>
+          <Card
+            className={cn(
+              "h-full",
+              isManual && "border-[#D97706]/50 dark:border-[#FBBF24]/45"
+            )}
+          >
             <CardHeader className="flex flex-row items-start justify-between gap-2">
               <div>
                 <CardTitle className="flex items-center gap-2 text-base">
@@ -172,7 +180,7 @@ export function FanControl() {
             </CardHeader>
 
             <CardContent className="space-y-5">
-              <div className="flex items-start gap-2.5 rounded-lg border border-[#D97706]/30 bg-[#D97706]/10 px-3.5 py-2.5 text-xs text-[#B45309] dark:text-[#FBBF24]">
+              <div className="flex items-start gap-2.5 rounded-lg border border-[#D97706]/30 bg-[#D97706]/10 px-3.5 py-2.5 text-xs text-[#B45309] dark:border-[#FBBF24]/30 dark:bg-[#FBBF24]/10 dark:text-[#FBBF24]">
                 <AlertTriangle
                   aria-hidden="true"
                   className="mt-0.5 h-4 w-4 shrink-0"
@@ -182,7 +190,14 @@ export function FanControl() {
                 </span>
               </div>
 
-              <div className="flex items-center justify-between rounded-lg border border-line bg-elevated p-4">
+              <div
+                className={cn(
+                  "flex items-center justify-between rounded-lg border p-4 transition-colors",
+                  isManual && manualControl.motorOn
+                    ? "border-[#059669]/35 bg-elevated dark:border-[#34F5A3]/35"
+                    : "border-line bg-elevated"
+                )}
+              >
                 <div>
                   <Label
                     htmlFor="manual-motor-switch"
@@ -195,7 +210,12 @@ export function FanControl() {
                   </p>
                 </div>
                 <div className="flex items-center gap-2.5">
-                  <span className="text-xs font-semibold text-ink tabular-nums">
+                  <span
+                    className={cn(
+                      "text-xs font-semibold tabular-nums",
+                      manualControl.motorOn ? "text-accent" : "text-ink-muted"
+                    )}
+                  >
                     {manualControl.motorOn ? "ON" : "OFF"}
                   </span>
                   <Switch

@@ -9,14 +9,14 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "bg-accent text-accent-ink font-semibold hover:opacity-90 shadow-2xs",
+          "bg-accent text-accent-ink font-semibold hover:opacity-90 shadow-2xs dark:shadow-[0_0_12px_rgba(52,245,163,0.16)]",
         secondary:
-          "border border-line bg-elevated text-ink hover:bg-line/60",
+          "border border-line bg-elevated text-ink hover:bg-hover",
         outline:
-          "border border-line bg-card text-ink hover:bg-elevated",
-        ghost: "text-ink-muted hover:bg-elevated hover:text-ink",
+          "border border-line bg-card text-ink hover:bg-hover",
+        ghost: "text-ink-muted hover:bg-hover hover:text-ink",
         destructive:
-          "border border-red-600/30 bg-red-600/10 text-red-700 dark:text-red-400 hover:bg-red-600/20",
+          "border border-[#DC2626]/30 bg-[#DC2626]/10 text-[#DC2626] hover:bg-[#DC2626]/20 dark:border-[#FB7185]/30 dark:bg-[#FB7185]/10 dark:text-[#FB7185] dark:hover:bg-[#FB7185]/20",
       },
       size: {
         default: "h-9 px-4 py-2",

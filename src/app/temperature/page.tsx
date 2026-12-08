@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { TemperatureMonitor } from "@/components/sensors/TemperatureMonitor";
 
 export const metadata: Metadata = {
-  title: "Temperature Monitoring | SMART FAN",
+  title: "Temperature Monitoring",
 };
 
 export default function TemperaturePage() {

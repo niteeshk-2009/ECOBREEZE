@@ -8,6 +8,7 @@ import {
   Thermometer,
   Waves,
 } from "lucide-react";
+import { EcoBreezeLogo } from "@/components/brand/EcoBreezeLogo";
 import { EventLog } from "@/components/dashboard/EventLog";
 import { MotorStatus } from "@/components/dashboard/MotorStatus";
 import { SensorCard } from "@/components/dashboard/SensorCard";
@@ -23,22 +24,22 @@ const CONDITION_META: Record<
   normal: {
     label: "NORMAL",
     variant: "normal",
-    dotClass: "bg-[#16A34A] dark:bg-[#22C55E]",
+    dotClass: "bg-[#059669] dark:bg-[#34F5A3]",
   },
   warning: {
     label: "WARNING",
     variant: "warning",
-    dotClass: "bg-[#D97706] dark:bg-[#F59E0B]",
+    dotClass: "bg-[#D97706] dark:bg-[#FBBF24]",
   },
   critical: {
     label: "CRITICAL",
     variant: "critical",
-    dotClass: "bg-[#DC2626] dark:bg-[#EF4444]",
+    dotClass: "bg-[#DC2626] dark:bg-[#FB7185]",
   },
   disconnected: {
     label: "DISCONNECTED",
     variant: "inactive",
-    dotClass: "bg-slate-400",
+    dotClass: "bg-ink-muted",
   },
 };
 
@@ -93,17 +94,20 @@ export function SystemOverview() {
 
   return (
     <div className="space-y-6">
-      {/* A. Page Heading */}
+      {/* A. ECOBREEZE Page Heading */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-accent">
-            SMART FAN
-          </p>
-          <h1 className="mt-0.5 text-2xl font-semibold tracking-tight text-ink">
+          <div className="flex items-center gap-2">
+            <EcoBreezeLogo className="h-4.5 w-4.5" />
+            <span className="text-[11px] font-semibold uppercase tracking-widest text-accent">
+              ECOBREEZE
+            </span>
+          </div>
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-ink">
             System Overview
           </h1>
           <p className="mt-1 text-sm text-ink-muted">
-            Temperature-controlled fan monitoring and control.
+            Smart Temperature-Controlled Cooling System.
           </p>
         </div>
         {dataSourceMode === "demo" && (
@@ -168,7 +172,7 @@ export function SystemOverview() {
       {/* C. Three Balanced Sensor Cards */}
       <section aria-label="Sensor readings">
         <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-          {/* Card 1 — Temperature */}
+          {/* Card 1 — Temperature (Emerald accent) */}
           <SensorCard
             title="Temperature"
             hardwareLabel="DHT11 Sensor"
@@ -186,7 +190,7 @@ export function SystemOverview() {
                 ? "critical"
                 : temperatureStatus === "WARNING"
                   ? "amber"
-                  : "teal"
+                  : "emerald"
             }
             footerLeft={
               <span>
@@ -206,7 +210,7 @@ export function SystemOverview() {
             }
           />
 
-          {/* Card 2 — Humidity */}
+          {/* Card 2 — Humidity (Cyan accent) */}
           <SensorCard
             title="Humidity"
             hardwareLabel="DHT11 Sensor"
@@ -231,7 +235,7 @@ export function SystemOverview() {
             }
           />
 
-          {/* Card 3 — Motor Status */}
+          {/* Card 3 — Motor Status (Emerald active state) */}
           <SensorCard
             title="Motor Status"
             hardwareLabel="12V DC Gear Motor · L298N"
@@ -249,9 +253,10 @@ export function SystemOverview() {
               dataSourceMode === "hardware"
                 ? "neutral"
                 : telemetry.motorOn
-                  ? "teal"
+                  ? "emerald"
                   : "neutral"
             }
+            activeGlow={dataSourceMode === "demo" && telemetry.motorOn}
             footerLeft={<span>Commanded PWM (no RPM)</span>}
             footerRight={
               <strong className="font-semibold text-ink tabular-nums">

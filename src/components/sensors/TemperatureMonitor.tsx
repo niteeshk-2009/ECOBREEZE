@@ -144,13 +144,13 @@ export function TemperatureMonitor() {
             </div>
 
             <div className="grid grid-cols-2 gap-3 text-xs">
-              <div className="rounded-lg border border-line bg-elevated/50 px-3.5 py-2.5">
+              <div className="rounded-lg border border-line bg-elevated/60 dark:bg-elevated/40 px-3.5 py-2.5">
                 <span className="text-ink-muted">Activation Threshold</span>
                 <p className="mt-0.5 text-sm font-semibold text-ink tabular-nums">
                   {thresholds.activationTempC.toFixed(1)} °C
                 </p>
               </div>
-              <div className="rounded-lg border border-line bg-elevated/50 px-3.5 py-2.5">
+              <div className="rounded-lg border border-line bg-elevated/60 dark:bg-elevated/40 px-3.5 py-2.5">
                 <span className="text-ink-muted">Deactivation Threshold</span>
                 <p className="mt-0.5 text-sm font-semibold text-ink tabular-nums">
                   {thresholds.deactivationTempC.toFixed(1)} °C
@@ -162,21 +162,26 @@ export function TemperatureMonitor() {
               <span className="inline-flex items-center gap-1.5">
                 <span
                   aria-hidden="true"
-                  className="h-2 w-2 rounded-full bg-[#16A34A] dark:bg-[#22C55E]"
+                  className="h-2 w-2 rounded-full bg-[#059669] dark:bg-[#34F5A3]"
                 />
-                NORMAL (&lt; {Math.max(thresholds.deactivationTempC, thresholds.activationTempC - 2).toFixed(1)}°C)
+                NORMAL (&lt;{" "}
+                {Math.max(
+                  thresholds.deactivationTempC,
+                  thresholds.activationTempC - 2
+                ).toFixed(1)}
+                °C)
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <span
                   aria-hidden="true"
-                  className="h-2 w-2 rounded-full bg-[#D97706] dark:bg-[#F59E0B]"
+                  className="h-2 w-2 rounded-full bg-[#D97706] dark:bg-[#FBBF24]"
                 />
                 WARNING (Approaching)
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <span
                   aria-hidden="true"
-                  className="h-2 w-2 rounded-full bg-[#DC2626] dark:bg-[#EF4444]"
+                  className="h-2 w-2 rounded-full bg-[#DC2626] dark:bg-[#FB7185]"
                 />
                 HIGH (&ge; {thresholds.activationTempC.toFixed(1)}°C)
               </span>

@@ -2,9 +2,9 @@
 
 import { useMemo, useState } from "react";
 import {
+  Area,
+  AreaChart,
   CartesianGrid,
-  Line,
-  LineChart,
   ReferenceLine,
   ResponsiveContainer,
   Tooltip,
@@ -51,11 +51,11 @@ export function TemperatureChart({
     return history.slice(-count);
   }, [history, range]);
 
-  const gridColor = isDark ? "#2B394B" : "#E8EDF3";
-  const axisColor = isDark ? "#9CAFC3" : "#64748B";
-  const lineColor = isDark ? "#2DD4BF" : "#0F766E";
-  const activationColor = isDark ? "#F59E0B" : "#D97706";
-  const deactivationColor = isDark ? "#38BDF8" : "#0891B2";
+  const gridColor = isDark ? "#1D3429" : "#DCEBE2";
+  const axisColor = isDark ? "#9BB6A8" : "#527367";
+  const lineColor = isDark ? "#34F5A3" : "#059669";
+  const activationColor = isDark ? "#FBBF24" : "#D97706";
+  const deactivationColor = isDark ? "#38DDF5" : "#0891B2";
 
   return (
     <Card className="h-full">
@@ -112,10 +112,16 @@ export function TemperatureChart({
         ) : (
           <div style={{ width: "100%", height }}>
             <ResponsiveContainer width="100%" height="100%">
-              <LineChart
+              <AreaChart
                 data={visibleData}
                 margin={{ top: 14, right: 16, left: 0, bottom: 8 }}
               >
+                <defs>
+                  <linearGradient id="tempFill" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor={lineColor} stopOpacity={0.16} />
+                    <stop offset="95%" stopColor={lineColor} stopOpacity={0.0} />
+                  </linearGradient>
+                </defs>
                 <CartesianGrid
                   strokeDasharray="3 3"
                   stroke={gridColor}
@@ -140,12 +146,14 @@ export function TemperatureChart({
                 />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: isDark ? "#243247" : "#FFFFFF",
-                    borderColor: isDark ? "#2B394B" : "#E8EDF3",
+                    backgroundColor: isDark ? "#16271F" : "#FFFFFF",
+                    borderColor: isDark ? "#1D3429" : "#DCEBE2",
                     borderRadius: "0.5rem",
-                    color: isDark ? "#F1F5F9" : "#172033",
+                    color: isDark ? "#F0FFF7" : "#102A23",
                     fontSize: "12px",
-                    boxShadow: "0 4px 12px rgba(15, 23, 42, 0.08)",
+                    boxShadow: isDark
+                      ? "0 8px 24px rgba(0, 0, 0, 0.45)"
+                      : "0 4px 12px rgba(16, 42, 35, 0.08)",
                   }}
                   formatter={(value) => [
                     `${Number(value).toFixed(1)} °C`,
@@ -175,16 +183,17 @@ export function TemperatureChart({
                     fontSize: 10,
                   }}
                 />
-                <Line
+                <Area
                   type="monotone"
                   dataKey="temperatureC"
                   stroke={lineColor}
                   strokeWidth={2.25}
+                  fill="url(#tempFill)"
                   dot={false}
                   activeDot={{ r: 4, fill: lineColor }}
                   isAnimationActive={false}
                 />
-              </LineChart>
+              </AreaChart>
             </ResponsiveContainer>
           </div>
         )}
