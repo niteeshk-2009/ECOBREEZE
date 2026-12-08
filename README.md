@@ -44,6 +44,7 @@ The dashboard is strictly scoped to the verified project hardware:
 - **Overview (`/`):** Hardware connection panel & system status summary (`AUTO`/`MANUAL`, hardware connection, fan status, system condition), 3 metric cards (Temperature, Humidity, Motor Status), side-by-side `1h`/`6h`/`24h` Temperature and Humidity history charts with non-overlapping threshold legend, Fan Operation summary, and Recent System Events.
 - **Temperature (`/temperature`):** Live DHT11 temperature & humidity readings, `NORMAL / WARNING / HIGH` classification, hysteresis threshold configuration, and side-by-side temperature and humidity trend charts.
 - **Fan Control (`/fan-control`):** Clearly separated **AUTO** (temperature hysteresis regulation) and **MANUAL** (ON/OFF switch and `0%–100%` commanded PWM override) controls with live motor summary. Controls remain disabled while hardware is disconnected.
+- **Fan History (`/fan-history`):** Chronological record of fan ON/OFF cycles (start/stop timestamps, duration, mode, commanded PWM stored separately from measured RPM, activation reason, start/stop temperature), date filters (`Today`, `7 Days`, `30 Days`, `Custom Range`), summary cards, daily runtime bar chart, searchable/sortable table, and CSV export with strict Demo vs. Hardware record isolation.
 - **Settings (`/settings`):** Temperature threshold configuration with validation, default operating mode & Celsius display preferences, optional **Demo Mode** toggle (Pause, Resume, Reset), and Dark/Light/System theme selection.
 
 ---

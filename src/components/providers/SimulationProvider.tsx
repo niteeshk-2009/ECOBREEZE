@@ -6,6 +6,7 @@ import React, {
   useContext,
   useEffect,
   useMemo,
+  useReducer,
   useState,
 } from "react";
 import {
@@ -21,6 +22,13 @@ import {
   type ThresholdValidationResult,
 } from "@/lib/control-logic";
 import {
+  closeFanCycle,
+  createDemoSeedCycles,
+  fanHistoryProvider,
+  openFanCycle,
+  updateActiveCycleCommand,
+} from "@/lib/fan-history-store";
+import {
   Esp32HardwareProviderStub,
   MockTelemetryProvider,
 } from "@/lib/hardware-provider";
@@ -29,6 +37,7 @@ import {
   createInitialSimulationState,
   type SimulationState,
 } from "@/lib/simulation";
+import type { FanOperationCycle } from "@/types/history";
 import type {
   HistoryPoint,
   HumidityStatus,
@@ -59,6 +68,7 @@ interface SimulationContextValue {
   isRunning: boolean;
   history: HistoryPoint[];
   events: SystemEvent[];
+  fanCycles: FanOperationCycle[];
   temperatureStatus: TemperatureStatus;
   humidityStatus: HumidityStatus;
   temperatureTrend: ReadingTrend;
@@ -76,6 +86,7 @@ interface SimulationContextValue {
   setDefaultOperatingMode: (mode: OperatingMode) => void;
   setDemoSimulationEnabled: (enabled: boolean) => void;
   toggleDht11Availability: () => void;
+  clearDemoFanHistory: () => void;
 }
 
 const SimulationContext = createContext<SimulationContextValue | null>(null);
@@ -94,293 +105,495 @@ const INITIAL_MANUAL: ManualControlState = {
   pwmPercent: 60,
 };
 
-export function SimulationProvider({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  const [config, setConfig] = useState<SystemConfig>(INITIAL_CONFIG);
-  const [operatingMode, setOperatingModeState] = useState<OperatingMode>("AUTO");
-  const [manualControl, setManualControl] =
-    useState<ManualControlState>(INITIAL_MANUAL);
-  const [isRunning, setIsRunning] = useState<boolean>(true);
-  const [simState, setSimState] = useState<SimulationState>(() =>
-    createInitialSimulationState(
-      INITIAL_CONFIG.thresholds,
-      "AUTO",
-      INITIAL_MANUAL,
-      DETERMINISTIC_SEED_DATE
-    )
-  );
+interface ProviderInternalState {
+  config: SystemConfig;
+  operatingMode: OperatingMode;
+  manualControl: ManualControlState;
+  isRunning: boolean;
+  sim: SimulationState;
+  demoCycles: FanOperationCycle[];
+  hardwareCycles: FanOperationCycle[];
+  hydrated: boolean;
+}
 
-  // Sync simulation timestamps to current local time once mounted
-  useEffect(() => {
-    const rafId = window.requestAnimationFrame(() => {
-      setSimState(
-        createInitialSimulationState(
-          INITIAL_CONFIG.thresholds,
-          "AUTO",
-          INITIAL_MANUAL,
-          new Date()
-        )
-      );
+type ProviderAction =
+  | {
+      type: "HYDRATE";
+      now: Date;
+      demoCycles: FanOperationCycle[];
+      hardwareCycles: FanOperationCycle[];
+    }
+  | { type: "TICK"; now: Date }
+  | { type: "PAUSE" }
+  | { type: "RESUME" }
+  | { type: "RESET_SIM"; now: Date }
+  | { type: "SET_OPERATING_MODE"; mode: OperatingMode; now: Date }
+  | { type: "SET_MANUAL_ON"; on: boolean; now: Date }
+  | { type: "SET_MANUAL_PWM"; pwmPercent: number; now: Date }
+  | { type: "APPLY_THRESHOLDS"; thresholds: ThresholdConfig; now: Date }
+  | { type: "SET_DEFAULT_MODE"; mode: OperatingMode }
+  | { type: "SET_DEMO_ENABLED"; enabled: boolean; now: Date }
+  | { type: "TOGGLE_DHT11"; now: Date }
+  | { type: "CLEAR_DEMO_HISTORY"; now: Date };
+
+function syncDemoCyclesOnTransition(params: {
+  prevMotorOn: boolean;
+  nextMotorOn: boolean;
+  nextPwm: number;
+  mode: OperatingMode;
+  tempC: number | null;
+  reason: string;
+  cycleKey: string;
+  timestamp: string;
+  cycles: FanOperationCycle[];
+}): FanOperationCycle[] {
+  const {
+    prevMotorOn,
+    nextMotorOn,
+    nextPwm,
+    mode,
+    tempC,
+    reason,
+    cycleKey,
+    timestamp,
+    cycles,
+  } = params;
+
+  if (!prevMotorOn && nextMotorOn) {
+    return openFanCycle(cycles, {
+      source: "demo",
+      cycleKey,
+      startedAt: timestamp,
+      commandedPwmPercent: nextPwm,
+      mode,
+      activationReason: reason,
+      startTempC: tempC,
     });
-    return () => window.cancelAnimationFrame(rafId);
-  }, []);
+  }
 
-  // Periodic simulation tick when Demo Mode is active and running
-  useEffect(() => {
-    if (!config.demoSimulationEnabled || !isRunning) {
-      return;
-    }
+  if (prevMotorOn && !nextMotorOn) {
+    return closeFanCycle(cycles, {
+      source: "demo",
+      stoppedAt: timestamp,
+      stopTempC: tempC,
+    });
+  }
 
-    const timer = window.setInterval(() => {
-      setSimState((prev) =>
-        advanceSimulationStep(
-          prev,
-          config.thresholds,
-          operatingMode,
-          manualControl,
-          new Date()
-        )
+  if (nextMotorOn) {
+    return updateActiveCycleCommand(cycles, "demo", nextPwm, mode);
+  }
+
+  return cycles;
+}
+
+function providerReducer(
+  state: ProviderInternalState,
+  action: ProviderAction
+): ProviderInternalState {
+  switch (action.type) {
+    case "HYDRATE": {
+      const sim = createInitialSimulationState(
+        state.config.thresholds,
+        state.operatingMode,
+        state.manualControl,
+        action.now
       );
-    }, 2500);
-
-    return () => window.clearInterval(timer);
-  }, [
-    config.demoSimulationEnabled,
-    config.thresholds,
-    isRunning,
-    operatingMode,
-    manualControl,
-  ]);
-
-  const dataSourceMode: DataSourceMode = config.demoSimulationEnabled
-    ? "demo"
-    : "hardware";
-
-  const provider = useMemo(() => {
-    if (dataSourceMode === "demo") {
-      return new MockTelemetryProvider(simState, operatingMode);
+      return {
+        ...state,
+        sim,
+        demoCycles: action.demoCycles,
+        hardwareCycles: action.hardwareCycles,
+        hydrated: true,
+      };
     }
-    return new Esp32HardwareProviderStub(operatingMode);
-  }, [dataSourceMode, simState, operatingMode]);
 
-  const telemetry = useMemo(() => provider.getLatestReading(), [provider]);
-  const providerStatus = provider.status;
+    case "TICK": {
+      if (!state.config.demoSimulationEnabled || !state.isRunning) {
+        return state;
+      }
+      const nextSim = advanceSimulationStep(
+        state.sim,
+        state.config.thresholds,
+        state.operatingMode,
+        state.manualControl,
+        action.now
+      );
+      const reason =
+        state.operatingMode === "AUTO"
+          ? `Temperature >= ${state.config.thresholds.activationTempC.toFixed(1)}°C activation threshold (Simulated)`
+          : "Manual ON command (Simulated)";
 
-  const pauseSimulation = useCallback(() => {
-    setIsRunning(false);
-  }, []);
-
-  const resumeSimulation = useCallback(() => {
-    setIsRunning(true);
-  }, []);
-
-  const resetSimulation = useCallback(() => {
-    const now = new Date();
-    setOperatingModeState(config.defaultOperatingMode);
-    setManualControl(INITIAL_MANUAL);
-    setSimState(
-      createInitialSimulationState(
-        config.thresholds,
-        config.defaultOperatingMode,
-        INITIAL_MANUAL,
-        now
-      )
-    );
-    setIsRunning(true);
-  }, [config.defaultOperatingMode, config.thresholds]);
-
-  const setOperatingMode = useCallback(
-    (mode: OperatingMode) => {
-      if (mode === operatingMode) return;
-      const nowIso = new Date().toISOString();
-      setOperatingModeState(mode);
-
-      setSimState((prev) => {
-        const nextMotorOn =
-          mode === "AUTO"
-            ? prev.dht11Availability === "simulated"
-              ? evaluateHysteresisMotorState(
-                  prev.temperatureC,
-                  prev.motorOn,
-                  config.thresholds
-                )
-              : false
-            : manualControl.motorOn;
-
-        const nextPwm =
-          mode === "AUTO"
-            ? computeAutoCommandedPwm(
-                prev.temperatureC,
-                nextMotorOn,
-                config.thresholds
-              )
-            : manualControl.motorOn
-              ? manualControl.pwmPercent
-              : 0;
-
-        const modeEvent: SystemEvent = {
-          id: `mode-${Date.now()}`,
-          type: "mode_changed",
-          severity: "info",
-          message: `Operating mode changed to ${mode}`,
-          detail:
-            mode === "MANUAL"
-              ? "Manual override active"
-              : `Hysteresis ${config.thresholds.deactivationTempC}°C – ${config.thresholds.activationTempC}°C`,
-          timestamp: nowIso,
-        };
-
-        return {
-          ...prev,
-          motorOn: nextMotorOn,
-          commandedPwmPercent: nextPwm,
-          events: [modeEvent, ...prev.events].slice(0, 50),
-          lastUpdated: nowIso,
-        };
+      const nextDemoCycles = syncDemoCyclesOnTransition({
+        prevMotorOn: state.sim.motorOn,
+        nextMotorOn: nextSim.motorOn,
+        nextPwm: nextSim.commandedPwmPercent,
+        mode: state.operatingMode,
+        tempC:
+          nextSim.dht11Availability === "simulated"
+            ? nextSim.temperatureC
+            : null,
+        reason,
+        cycleKey: `demo-tick-${nextSim.step}`,
+        timestamp: nextSim.lastUpdated,
+        cycles: state.demoCycles,
       });
-    },
-    [config.thresholds, manualControl, operatingMode]
-  );
 
-  const setManualMotorOn = useCallback(
-    (on: boolean) => {
-      const nowIso = new Date().toISOString();
-      const nextManual: ManualControlState = {
-        ...manualControl,
-        motorOn: on,
+      return { ...state, sim: nextSim, demoCycles: nextDemoCycles };
+    }
+
+    case "PAUSE":
+      return { ...state, isRunning: false };
+
+    case "RESUME":
+      return { ...state, isRunning: true };
+
+    case "RESET_SIM": {
+      const nowIso = action.now.toISOString();
+      const closedCycles = closeFanCycle(state.demoCycles, {
+        source: "demo",
+        stoppedAt: nowIso,
+        stopTempC:
+          state.sim.dht11Availability === "simulated"
+            ? state.sim.temperatureC
+            : null,
+      });
+      const nextMode = state.config.defaultOperatingMode;
+      const nextSim = createInitialSimulationState(
+        state.config.thresholds,
+        nextMode,
+        INITIAL_MANUAL,
+        action.now
+      );
+      const nextDemoCycles = nextSim.motorOn
+        ? openFanCycle(closedCycles, {
+            source: "demo",
+            cycleKey: `demo-reset-${action.now.getTime()}`,
+            startedAt: nowIso,
+            commandedPwmPercent: nextSim.commandedPwmPercent,
+            mode: nextMode,
+            activationReason:
+              nextMode === "AUTO"
+                ? `Temperature >= ${state.config.thresholds.activationTempC.toFixed(1)}°C (Simulation Reset)`
+                : "Manual ON command (Simulation Reset)",
+            startTempC: nextSim.temperatureC,
+          })
+        : closedCycles;
+
+      return {
+        ...state,
+        operatingMode: nextMode,
+        manualControl: INITIAL_MANUAL,
+        isRunning: true,
+        sim: nextSim,
+        demoCycles: nextDemoCycles,
       };
-      setManualControl(nextManual);
+    }
 
-      if (operatingMode === "MANUAL") {
-        setSimState((prev) => {
-          const nextPwm = on ? nextManual.pwmPercent : 0;
-          const ev: SystemEvent = {
-            id: `manual-sw-${Date.now()}`,
-            type: on ? "motor_on" : "motor_off",
-            severity: on ? "normal" : "info",
-            message: on
-              ? "Motor switched ON (MANUAL)"
-              : "Motor switched OFF (MANUAL)",
-            detail: `Commanded PWM: ${nextPwm}%`,
-            timestamp: nowIso,
-          };
-          return {
-            ...prev,
-            motorOn: on,
-            commandedPwmPercent: nextPwm,
-            events: [ev, ...prev.events].slice(0, 50),
-            lastUpdated: nowIso,
-          };
-        });
-      }
-    },
-    [manualControl, operatingMode]
-  );
+    case "SET_OPERATING_MODE": {
+      if (action.mode === state.operatingMode) return state;
+      const nowIso = action.now.toISOString();
+      const prev = state.sim;
+      const dhtAvailable = prev.dht11Availability === "simulated";
 
-  const setManualPwm = useCallback(
-    (pwmPercent: number) => {
-      const clamped = Math.max(0, Math.min(100, Math.round(pwmPercent)));
-      const nextManual: ManualControlState = {
-        ...manualControl,
-        pwmPercent: clamped,
-      };
-      setManualControl(nextManual);
-
-      if (operatingMode === "MANUAL") {
-        setSimState((prev) => ({
-          ...prev,
-          commandedPwmPercent: nextManual.motorOn ? clamped : 0,
-          lastUpdated: new Date().toISOString(),
-        }));
-      }
-    },
-    [manualControl, operatingMode]
-  );
-
-  const applyThresholds = useCallback(
-    (next: ThresholdConfig): ThresholdValidationResult => {
-      const validation = validateThresholds(next);
-      if (!validation.valid) {
-        return validation;
-      }
-
-      const nowIso = new Date().toISOString();
-      setConfig((prev) => ({ ...prev, thresholds: next }));
-
-      setSimState((prev) => {
-        const nextMotorOn =
-          operatingMode === "AUTO" && prev.dht11Availability === "simulated"
+      const nextMotorOn =
+        action.mode === "AUTO"
+          ? dhtAvailable
             ? evaluateHysteresisMotorState(
                 prev.temperatureC,
                 prev.motorOn,
-                next
+                state.config.thresholds
               )
-            : prev.motorOn;
+            : false
+          : state.manualControl.motorOn;
 
-        const nextPwm =
-          operatingMode === "AUTO"
-            ? computeAutoCommandedPwm(prev.temperatureC, nextMotorOn, next)
-            : prev.commandedPwmPercent;
+      const nextPwm =
+        action.mode === "AUTO"
+          ? computeAutoCommandedPwm(
+              prev.temperatureC,
+              nextMotorOn,
+              state.config.thresholds
+            )
+          : state.manualControl.motorOn
+            ? state.manualControl.pwmPercent
+            : 0;
 
-        const ev: SystemEvent = {
-          id: `cfg-${Date.now()}`,
-          type: "config_updated",
-          severity: "info",
-          message: `Thresholds updated (${next.deactivationTempC.toFixed(1)}°C / ${next.activationTempC.toFixed(1)}°C)`,
-          detail: "Hysteresis deadband updated",
-          timestamp: nowIso,
-        };
+      const modeEvent: SystemEvent = {
+        id: `mode-${action.now.getTime()}`,
+        type: "mode_changed",
+        severity: "info",
+        message: `Operating mode changed to ${action.mode}`,
+        detail:
+          action.mode === "MANUAL"
+            ? "Manual override active"
+            : `Hysteresis ${state.config.thresholds.deactivationTempC}°C – ${state.config.thresholds.activationTempC}°C`,
+        timestamp: nowIso,
+      };
+
+      const nextSim: SimulationState = {
+        ...prev,
+        motorOn: nextMotorOn,
+        commandedPwmPercent: nextPwm,
+        events: [modeEvent, ...prev.events].slice(0, 50),
+        lastUpdated: nowIso,
+      };
+
+      const nextDemoCycles = state.config.demoSimulationEnabled
+        ? syncDemoCyclesOnTransition({
+            prevMotorOn: prev.motorOn,
+            nextMotorOn,
+            nextPwm,
+            mode: action.mode,
+            tempC: dhtAvailable ? prev.temperatureC : null,
+            reason:
+              action.mode === "MANUAL"
+                ? "Operating mode switched to MANUAL (Simulated)"
+                : `Operating mode switched to AUTO (>= ${state.config.thresholds.activationTempC.toFixed(1)}°C)`,
+            cycleKey: `demo-mode-${action.now.getTime()}`,
+            timestamp: nowIso,
+            cycles: state.demoCycles,
+          })
+        : state.demoCycles;
+
+      return {
+        ...state,
+        operatingMode: action.mode,
+        sim: nextSim,
+        demoCycles: nextDemoCycles,
+      };
+    }
+
+    case "SET_MANUAL_ON": {
+      const nowIso = action.now.toISOString();
+      const nextManual: ManualControlState = {
+        ...state.manualControl,
+        motorOn: action.on,
+      };
+
+      if (state.operatingMode !== "MANUAL") {
+        return { ...state, manualControl: nextManual };
+      }
+
+      const prev = state.sim;
+      const nextPwm = action.on ? nextManual.pwmPercent : 0;
+      const ev: SystemEvent = {
+        id: `manual-sw-${action.now.getTime()}`,
+        type: action.on ? "motor_on" : "motor_off",
+        severity: action.on ? "normal" : "info",
+        message: action.on
+          ? "Motor switched ON (MANUAL)"
+          : "Motor switched OFF (MANUAL)",
+        detail: `Commanded PWM: ${nextPwm}%`,
+        timestamp: nowIso,
+      };
+
+      const nextSim: SimulationState = {
+        ...prev,
+        motorOn: action.on,
+        commandedPwmPercent: nextPwm,
+        events: [ev, ...prev.events].slice(0, 50),
+        lastUpdated: nowIso,
+      };
+
+      const nextDemoCycles = state.config.demoSimulationEnabled
+        ? syncDemoCyclesOnTransition({
+            prevMotorOn: prev.motorOn,
+            nextMotorOn: action.on,
+            nextPwm,
+            mode: "MANUAL",
+            tempC:
+              prev.dht11Availability === "simulated"
+                ? prev.temperatureC
+                : null,
+            reason: "Manual ON command (Simulated)",
+            cycleKey: `demo-manual-${action.now.getTime()}`,
+            timestamp: nowIso,
+            cycles: state.demoCycles,
+          })
+        : state.demoCycles;
+
+      return {
+        ...state,
+        manualControl: nextManual,
+        sim: nextSim,
+        demoCycles: nextDemoCycles,
+      };
+    }
+
+    case "SET_MANUAL_PWM": {
+      const clamped = Math.max(0, Math.min(100, Math.round(action.pwmPercent)));
+      const nextManual: ManualControlState = {
+        ...state.manualControl,
+        pwmPercent: clamped,
+      };
+
+      if (state.operatingMode !== "MANUAL") {
+        return { ...state, manualControl: nextManual };
+      }
+
+      const nextPwm = nextManual.motorOn ? clamped : 0;
+      const nextSim: SimulationState = {
+        ...state.sim,
+        commandedPwmPercent: nextPwm,
+        lastUpdated: action.now.toISOString(),
+      };
+
+      const nextDemoCycles =
+        state.config.demoSimulationEnabled && nextManual.motorOn
+          ? updateActiveCycleCommand(
+              state.demoCycles,
+              "demo",
+              nextPwm,
+              "MANUAL"
+            )
+          : state.demoCycles;
+
+      return {
+        ...state,
+        manualControl: nextManual,
+        sim: nextSim,
+        demoCycles: nextDemoCycles,
+      };
+    }
+
+    case "APPLY_THRESHOLDS": {
+      const nowIso = action.now.toISOString();
+      const prev = state.sim;
+      const dhtAvailable = prev.dht11Availability === "simulated";
+
+      const nextMotorOn =
+        state.operatingMode === "AUTO" && dhtAvailable
+          ? evaluateHysteresisMotorState(
+              prev.temperatureC,
+              prev.motorOn,
+              action.thresholds
+            )
+          : prev.motorOn;
+
+      const nextPwm =
+        state.operatingMode === "AUTO"
+          ? computeAutoCommandedPwm(
+              prev.temperatureC,
+              nextMotorOn,
+              action.thresholds
+            )
+          : prev.commandedPwmPercent;
+
+      const ev: SystemEvent = {
+        id: `cfg-${action.now.getTime()}`,
+        type: "config_updated",
+        severity: "info",
+        message: `Thresholds updated (${action.thresholds.deactivationTempC.toFixed(1)}°C / ${action.thresholds.activationTempC.toFixed(1)}°C)`,
+        detail: "Hysteresis deadband updated",
+        timestamp: nowIso,
+      };
+
+      const nextSim: SimulationState = {
+        ...prev,
+        motorOn: nextMotorOn,
+        commandedPwmPercent: nextPwm,
+        events: [ev, ...prev.events].slice(0, 50),
+        lastUpdated: nowIso,
+      };
+
+      const nextDemoCycles = state.config.demoSimulationEnabled
+        ? syncDemoCyclesOnTransition({
+            prevMotorOn: prev.motorOn,
+            nextMotorOn,
+            nextPwm,
+            mode: state.operatingMode,
+            tempC: dhtAvailable ? prev.temperatureC : null,
+            reason: `Threshold update — Temperature >= ${action.thresholds.activationTempC.toFixed(1)}°C (Simulated)`,
+            cycleKey: `demo-th-${action.now.getTime()}`,
+            timestamp: nowIso,
+            cycles: state.demoCycles,
+          })
+        : state.demoCycles;
+
+      return {
+        ...state,
+        config: { ...state.config, thresholds: action.thresholds },
+        sim: nextSim,
+        demoCycles: nextDemoCycles,
+      };
+    }
+
+    case "SET_DEFAULT_MODE":
+      return {
+        ...state,
+        config: { ...state.config, defaultOperatingMode: action.mode },
+      };
+
+    case "SET_DEMO_ENABLED": {
+      const nowIso = action.now.toISOString();
+      if (action.enabled) {
+        const freshSim = createInitialSimulationState(
+          state.config.thresholds,
+          state.operatingMode,
+          state.manualControl,
+          action.now
+        );
+        const seedOrExisting =
+          state.demoCycles.length > 0
+            ? state.demoCycles
+            : createDemoSeedCycles(action.now);
+
+        const nextDemoCycles = freshSim.motorOn
+          ? openFanCycle(seedOrExisting, {
+              source: "demo",
+              cycleKey: `demo-start-${action.now.getTime()}`,
+              startedAt: nowIso,
+              commandedPwmPercent: freshSim.commandedPwmPercent,
+              mode: state.operatingMode,
+              activationReason:
+                state.operatingMode === "AUTO"
+                  ? `Temperature >= ${state.config.thresholds.activationTempC.toFixed(1)}°C (Simulated)`
+                  : "Manual ON command (Simulated)",
+              startTempC: freshSim.temperatureC,
+            })
+          : seedOrExisting;
 
         return {
-          ...prev,
-          motorOn: nextMotorOn,
-          commandedPwmPercent: nextPwm,
-          events: [ev, ...prev.events].slice(0, 50),
-          lastUpdated: nowIso,
+          ...state,
+          config: { ...state.config, demoSimulationEnabled: true },
+          isRunning: true,
+          sim: freshSim,
+          demoCycles: nextDemoCycles,
         };
+      }
+
+      // Turning Demo Mode OFF closes any open demo cycle without touching hardware cycles
+      const closedDemo = closeFanCycle(state.demoCycles, {
+        source: "demo",
+        stoppedAt: nowIso,
+        stopTempC:
+          state.sim.dht11Availability === "simulated"
+            ? state.sim.temperatureC
+            : null,
       });
 
-      return { valid: true };
-    },
-    [operatingMode]
-  );
+      return {
+        ...state,
+        config: { ...state.config, demoSimulationEnabled: false },
+        demoCycles: closedDemo,
+      };
+    }
 
-  const resetThresholds = useCallback(() => {
-    applyThresholds(DEFAULT_THRESHOLDS);
-  }, [applyThresholds]);
-
-  const setDefaultOperatingMode = useCallback((mode: OperatingMode) => {
-    setConfig((prev) => ({ ...prev, defaultOperatingMode: mode }));
-  }, []);
-
-  const setDemoSimulationEnabled = useCallback(
-    (enabled: boolean) => {
-      setConfig((prev) => ({ ...prev, demoSimulationEnabled: enabled }));
-      if (enabled) {
-        setSimState(
-          createInitialSimulationState(
-            config.thresholds,
-            operatingMode,
-            manualControl,
-            new Date()
-          )
-        );
-        setIsRunning(true);
-      }
-    },
-    [config.thresholds, manualControl, operatingMode]
-  );
-
-  const toggleDht11Availability = useCallback(() => {
-    const nowIso = new Date().toISOString();
-    setSimState((prev) => {
+    case "TOGGLE_DHT11": {
+      const nowIso = action.now.toISOString();
+      const prev = state.sim;
       const nextStatus =
         prev.dht11Availability === "simulated" ? "unavailable" : "simulated";
+      const nextMotorOn =
+        nextStatus === "unavailable" && state.operatingMode === "AUTO"
+          ? false
+          : prev.motorOn;
+      const nextPwm =
+        nextStatus === "unavailable" && state.operatingMode === "AUTO"
+          ? 0
+          : prev.commandedPwmPercent;
+
       const ev: SystemEvent = {
-        id: `avail-dht-${Date.now()}`,
+        id: `avail-dht-${action.now.getTime()}`,
         type: "sensor_unavailable",
         severity: nextStatus === "unavailable" ? "critical" : "info",
         message:
@@ -393,26 +606,196 @@ export function SimulationProvider({
             : "Simulated DHT11 stream active",
         timestamp: nowIso,
       };
-      return {
+
+      const nextSim: SimulationState = {
         ...prev,
         dht11Availability: nextStatus,
-        motorOn:
-          nextStatus === "unavailable" && operatingMode === "AUTO"
-            ? false
-            : prev.motorOn,
-        commandedPwmPercent:
-          nextStatus === "unavailable" && operatingMode === "AUTO"
-            ? 0
-            : prev.commandedPwmPercent,
+        motorOn: nextMotorOn,
+        commandedPwmPercent: nextPwm,
         events: [ev, ...prev.events].slice(0, 50),
         lastUpdated: nowIso,
       };
+
+      const nextDemoCycles = state.config.demoSimulationEnabled
+        ? syncDemoCyclesOnTransition({
+            prevMotorOn: prev.motorOn,
+            nextMotorOn,
+            nextPwm,
+            mode: state.operatingMode,
+            tempC: nextStatus === "simulated" ? prev.temperatureC : null,
+            reason: "DHT11 reading restored in AUTO mode (Simulated)",
+            cycleKey: `demo-dht-${action.now.getTime()}`,
+            timestamp: nowIso,
+            cycles: state.demoCycles,
+          })
+        : state.demoCycles;
+
+      return {
+        ...state,
+        sim: nextSim,
+        demoCycles: nextDemoCycles,
+      };
+    }
+
+    case "CLEAR_DEMO_HISTORY": {
+      const fresh = createDemoSeedCycles(action.now);
+      return {
+        ...state,
+        demoCycles: fresh,
+      };
+    }
+
+    default:
+      return state;
+  }
+}
+
+export function SimulationProvider({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const [initialSim] = useState<SimulationState>(() =>
+    createInitialSimulationState(
+      INITIAL_CONFIG.thresholds,
+      "AUTO",
+      INITIAL_MANUAL,
+      DETERMINISTIC_SEED_DATE
+    )
+  );
+
+  const [state, dispatch] = useReducer(providerReducer, {
+    config: INITIAL_CONFIG,
+    operatingMode: "AUTO",
+    manualControl: INITIAL_MANUAL,
+    isRunning: true,
+    sim: initialSim,
+    demoCycles: [],
+    hardwareCycles: [],
+    hydrated: false,
+  });
+
+  // Hydrate persisted Demo and Hardware cycle history from localStorage on client mount
+  useEffect(() => {
+    const rafId = window.requestAnimationFrame(() => {
+      const now = new Date();
+      const savedDemo = fanHistoryProvider.loadCycles("demo");
+      const savedHardware = fanHistoryProvider.loadCycles("hardware");
+      dispatch({
+        type: "HYDRATE",
+        now,
+        demoCycles:
+          savedDemo.length > 0 ? savedDemo : createDemoSeedCycles(now),
+        hardwareCycles: savedHardware,
+      });
     });
-  }, [operatingMode]);
+    return () => window.cancelAnimationFrame(rafId);
+  }, []);
+
+  // Persist Demo and Hardware cycle records separately whenever updated
+  useEffect(() => {
+    if (!state.hydrated) return;
+    fanHistoryProvider.saveCycles("demo", state.demoCycles);
+    fanHistoryProvider.saveCycles("hardware", state.hardwareCycles);
+  }, [state.demoCycles, state.hardwareCycles, state.hydrated]);
+
+  // Periodic simulation tick when Demo Mode is explicitly enabled and running
+  useEffect(() => {
+    if (!state.config.demoSimulationEnabled || !state.isRunning) {
+      return;
+    }
+
+    const timer = window.setInterval(() => {
+      dispatch({ type: "TICK", now: new Date() });
+    }, 2500);
+
+    return () => window.clearInterval(timer);
+  }, [state.config.demoSimulationEnabled, state.isRunning]);
+
+  const dataSourceMode: DataSourceMode = state.config.demoSimulationEnabled
+    ? "demo"
+    : "hardware";
+
+  const provider = useMemo(() => {
+    if (dataSourceMode === "demo") {
+      return new MockTelemetryProvider(state.sim, state.operatingMode);
+    }
+    return new Esp32HardwareProviderStub(state.operatingMode);
+  }, [dataSourceMode, state.sim, state.operatingMode]);
+
+  const telemetry = useMemo(() => provider.getLatestReading(), [provider]);
+  const providerStatus = provider.status;
+
+  const fanCycles = useMemo(
+    () =>
+      dataSourceMode === "demo" ? state.demoCycles : state.hardwareCycles,
+    [dataSourceMode, state.demoCycles, state.hardwareCycles]
+  );
+
+  const pauseSimulation = useCallback(() => dispatch({ type: "PAUSE" }), []);
+  const resumeSimulation = useCallback(() => dispatch({ type: "RESUME" }), []);
+  const resetSimulation = useCallback(
+    () => dispatch({ type: "RESET_SIM", now: new Date() }),
+    []
+  );
+  const setOperatingMode = useCallback(
+    (mode: OperatingMode) =>
+      dispatch({ type: "SET_OPERATING_MODE", mode, now: new Date() }),
+    []
+  );
+  const setManualMotorOn = useCallback(
+    (on: boolean) => dispatch({ type: "SET_MANUAL_ON", on, now: new Date() }),
+    []
+  );
+  const setManualPwm = useCallback(
+    (pwmPercent: number) =>
+      dispatch({ type: "SET_MANUAL_PWM", pwmPercent, now: new Date() }),
+    []
+  );
+
+  const applyThresholds = useCallback(
+    (next: ThresholdConfig): ThresholdValidationResult => {
+      const validation = validateThresholds(next);
+      if (!validation.valid) {
+        return validation;
+      }
+      dispatch({
+        type: "APPLY_THRESHOLDS",
+        thresholds: next,
+        now: new Date(),
+      });
+      return { valid: true };
+    },
+    []
+  );
+
+  const resetThresholds = useCallback(() => {
+    applyThresholds(DEFAULT_THRESHOLDS);
+  }, [applyThresholds]);
+
+  const setDefaultOperatingMode = useCallback((mode: OperatingMode) => {
+    dispatch({ type: "SET_DEFAULT_MODE", mode });
+  }, []);
+
+  const setDemoSimulationEnabled = useCallback((enabled: boolean) => {
+    dispatch({ type: "SET_DEMO_ENABLED", enabled, now: new Date() });
+  }, []);
+
+  const toggleDht11Availability = useCallback(() => {
+    dispatch({ type: "TOGGLE_DHT11", now: new Date() });
+  }, []);
+
+  const clearDemoFanHistory = useCallback(() => {
+    dispatch({ type: "CLEAR_DEMO_HISTORY", now: new Date() });
+  }, []);
 
   const temperatureStatus = useMemo(
-    () => classifyTemperatureStatus(telemetry.temperatureC, config.thresholds),
-    [telemetry.temperatureC, config.thresholds]
+    () =>
+      classifyTemperatureStatus(
+        telemetry.temperatureC,
+        state.config.thresholds
+      ),
+    [telemetry.temperatureC, state.config.thresholds]
   );
 
   const humidityStatus = useMemo(
@@ -424,31 +807,36 @@ export function SimulationProvider({
     () =>
       determineReadingTrend(
         telemetry.temperatureC,
-        simState.previousTemperatureC,
+        state.sim.previousTemperatureC,
         0.08
       ),
-    [telemetry.temperatureC, simState.previousTemperatureC]
+    [telemetry.temperatureC, state.sim.previousTemperatureC]
   );
 
   const humidityTrend = useMemo(
     () =>
       determineReadingTrend(
         telemetry.humidityPercent,
-        simState.previousHumidityPercent,
+        state.sim.previousHumidityPercent,
         0.15
       ),
-    [telemetry.humidityPercent, simState.previousHumidityPercent]
+    [telemetry.humidityPercent, state.sim.previousHumidityPercent]
   );
 
   const autoControlPhase = useMemo(
     () =>
       determineAutoControlPhase(
-        operatingMode,
+        state.operatingMode,
         telemetry.temperatureC,
         telemetry.motorOn,
-        config.thresholds
+        state.config.thresholds
       ),
-    [operatingMode, telemetry.temperatureC, telemetry.motorOn, config.thresholds]
+    [
+      state.operatingMode,
+      telemetry.temperatureC,
+      telemetry.motorOn,
+      state.config.thresholds,
+    ]
   );
 
   const systemCondition = useMemo(
@@ -465,13 +853,14 @@ export function SimulationProvider({
     telemetry,
     providerStatus,
     dataSourceMode,
-    operatingMode,
-    thresholds: config.thresholds,
-    manualControl,
-    config,
-    isRunning,
-    history: simState.history,
-    events: simState.events,
+    operatingMode: state.operatingMode,
+    thresholds: state.config.thresholds,
+    manualControl: state.manualControl,
+    config: state.config,
+    isRunning: state.isRunning,
+    history: state.sim.history,
+    events: state.sim.events,
+    fanCycles,
     temperatureStatus,
     humidityStatus,
     temperatureTrend,
@@ -489,6 +878,7 @@ export function SimulationProvider({
     setDefaultOperatingMode,
     setDemoSimulationEnabled,
     toggleDht11Availability,
+    clearDemoFanHistory,
   };
 
   return (

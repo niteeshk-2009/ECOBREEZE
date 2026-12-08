@@ -1,5 +1,6 @@
 import {
   Fan,
+  History,
   LayoutDashboard,
   SlidersHorizontal,
   Thermometer,
@@ -31,6 +32,12 @@ export const NAV_ITEMS: NavItem[] = [
     label: "Fan Control",
     pageTitle: "Fan Control",
     icon: Fan,
+  },
+  {
+    href: "/fan-history",
+    label: "Fan History",
+    pageTitle: "Fan History",
+    icon: History,
   },
   {
     href: "/settings",
