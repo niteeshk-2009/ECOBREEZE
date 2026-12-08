@@ -75,9 +75,9 @@ export function MotorStatus({ showControlLink = true }: MotorStatusProps) {
         >
           <div
             className={cn(
-              "flex h-12 w-12 shrink-0 items-center justify-center rounded-full border transition-all",
+              "flex h-12 w-12 shrink-0 items-center justify-center rounded-full border transition-colors",
               motorActive
-                ? "border-[#059669]/35 bg-[#059669]/12 text-[#059669] dark:border-[#34F5A3]/40 dark:bg-[#34F5A3]/12 dark:text-[#34F5A3] dark:shadow-[0_0_14px_rgba(52,245,163,0.18)]"
+                ? "border-[#059669]/35 bg-[#059669]/12 text-[#059669] dark:border-[#34F5A3]/45 dark:bg-[#34F5A3]/14 dark:text-[#34F5A3]"
                 : "border-line bg-card text-ink-muted"
             )}
             aria-hidden="true"
@@ -112,7 +112,9 @@ export function MotorStatus({ showControlLink = true }: MotorStatusProps) {
               <div
                 className={cn(
                   "h-full rounded-full transition-[width] duration-300",
-                  motorActive ? "bg-accent" : "bg-ink-muted/35"
+                  motorActive
+                    ? "bg-[#059669] dark:bg-[#34F5A3]"
+                    : "bg-ink-muted/35"
                 )}
                 style={{ width: `${pwm}%` }}
               />

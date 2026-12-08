@@ -53,22 +53,22 @@
   --bg-main: #050b0a;
   --bg-sidebar: #080f0c;
   --bg-topbar: #080f0c;
-  --bg-card: #101d18;
-  --bg-elevated: #16271f;
-  --bg-hover: #1b3026;
-  --accent-primary: #34f5a3;
+  --bg-card: #14251c;
+  --bg-elevated: #1c3325;
+  --bg-hover: #244532;
+  --accent-primary: #a7f3d0;
   --accent-ink: #050b0a;
-  --accent-secondary: #38ddf5;
+  --accent-secondary: #67e8f9;
   --text-primary: #f0fff7;
-  --text-secondary: #9bb6a8;
-  --border-subtle: #1d3429;
+  --text-secondary: #b0cdbb;
+  --border-subtle: #294536;
   --status-success: #34f5a3;
   --status-warning: #fbbf24;
   --status-critical: #fb7185;
-  --status-info: #38ddf5;
+  --status-info: #67e8f9;
   --scrollbar-track: #080f0c;
-  --scrollbar-thumb: #1d3429;
-  accent-color: var(--accent-primary);
+  --scrollbar-thumb: #294536;
+  accent-color: #34f5a3;
   scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
 }
 

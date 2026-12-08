@@ -213,7 +213,9 @@ export function FanControl() {
                   <span
                     className={cn(
                       "text-xs font-semibold tabular-nums",
-                      manualControl.motorOn ? "text-accent" : "text-ink-muted"
+                      manualControl.motorOn
+                        ? "text-[#059669] dark:text-[#34F5A3]"
+                        : "text-ink-muted"
                     )}
                   >
                     {manualControl.motorOn ? "ON" : "OFF"}

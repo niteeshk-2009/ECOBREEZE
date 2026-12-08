@@ -48,9 +48,9 @@ export function HumidityChart({
     return history.slice(-count);
   }, [history, range]);
 
-  const gridColor = isDark ? "#1D3429" : "#DCEBE2";
-  const axisColor = isDark ? "#9BB6A8" : "#527367";
-  const lineColor = isDark ? "#38DDF5" : "#0891B2";
+  const gridColor = isDark ? "#294536" : "#DCEBE2";
+  const axisColor = isDark ? "#B0CDBB" : "#527367";
+  const lineColor = isDark ? "#67E8F9" : "#0891B2";
 
   return (
     <Card className="h-full">
@@ -76,7 +76,7 @@ export function HumidityChart({
                 "rounded-md px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer",
                 range === option.value
                   ? "bg-card text-ink shadow-2xs border border-line"
-                  : "text-ink-muted hover:text-ink border border-transparent"
+                  : "text-ink-muted hover:bg-hover/60 hover:text-ink border border-transparent"
               )}
             >
               {option.label}
@@ -113,8 +113,16 @@ export function HumidityChart({
               >
                 <defs>
                   <linearGradient id="humidityFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor={lineColor} stopOpacity={0.16} />
-                    <stop offset="95%" stopColor={lineColor} stopOpacity={0.0} />
+                    <stop
+                      offset="5%"
+                      stopColor={lineColor}
+                      stopOpacity={isDark ? 0.22 : 0.16}
+                    />
+                    <stop
+                      offset="95%"
+                      stopColor={lineColor}
+                      stopOpacity={isDark ? 0.02 : 0.0}
+                    />
                   </linearGradient>
                 </defs>
                 <CartesianGrid
@@ -141,8 +149,8 @@ export function HumidityChart({
                 />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: isDark ? "#16271F" : "#FFFFFF",
-                    borderColor: isDark ? "#1D3429" : "#DCEBE2",
+                    backgroundColor: isDark ? "#1C3325" : "#FFFFFF",
+                    borderColor: isDark ? "#294536" : "#DCEBE2",
                     borderRadius: "0.5rem",
                     color: isDark ? "#F0FFF7" : "#102A23",
                     fontSize: "12px",
@@ -160,7 +168,7 @@ export function HumidityChart({
                   type="monotone"
                   dataKey="humidityPercent"
                   stroke={lineColor}
-                  strokeWidth={2}
+                  strokeWidth={2.2}
                   fill="url(#humidityFill)"
                   dot={false}
                   isAnimationActive={false}

@@ -50,7 +50,7 @@ export function ModeSelector() {
             className={cn(
               "flex items-start gap-3 rounded-xl border p-4 text-left transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-50",
               selected
-                ? "border-accent bg-elevated shadow-2xs dark:shadow-[0_0_14px_rgba(52,245,163,0.12)]"
+                ? "border-accent bg-elevated shadow-2xs"
                 : "border-line bg-card hover:bg-hover"
             )}
           >

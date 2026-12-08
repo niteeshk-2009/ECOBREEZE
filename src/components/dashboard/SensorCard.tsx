@@ -26,12 +26,12 @@ const ICON_TONE_CLASSES: Record<
   string
 > = {
   emerald:
-    "text-[#059669] dark:text-[#34F5A3] bg-[#059669]/10 dark:bg-[#34F5A3]/10 border-[#059669]/20 dark:border-[#34F5A3]/25",
-  cyan: "text-[#0891B2] dark:text-[#38DDF5] bg-[#0891B2]/10 dark:bg-[#38DDF5]/10 border-[#0891B2]/20 dark:border-[#38DDF5]/25",
+    "text-[#059669] dark:text-[#34F5A3] bg-[#059669]/10 dark:bg-[#34F5A3]/12 border-[#059669]/20 dark:border-[#34F5A3]/30",
+  cyan: "text-[#0891B2] dark:text-[#67E8F9] bg-[#0891B2]/10 dark:bg-[#67E8F9]/12 border-[#0891B2]/20 dark:border-[#67E8F9]/30",
   amber:
-    "text-[#D97706] dark:text-[#FBBF24] bg-[#D97706]/10 dark:bg-[#FBBF24]/10 border-[#D97706]/25 dark:border-[#FBBF24]/25",
+    "text-[#D97706] dark:text-[#FBBF24] bg-[#D97706]/10 dark:bg-[#FBBF24]/12 border-[#D97706]/25 dark:border-[#FBBF24]/30",
   critical:
-    "text-[#DC2626] dark:text-[#FB7185] bg-[#DC2626]/10 dark:bg-[#FB7185]/10 border-[#DC2626]/25 dark:border-[#FB7185]/25",
+    "text-[#DC2626] dark:text-[#FB7185] bg-[#DC2626]/10 dark:bg-[#FB7185]/12 border-[#DC2626]/25 dark:border-[#FB7185]/30",
   neutral: "text-ink-muted bg-elevated border-line",
 };
 
@@ -58,8 +58,7 @@ export function SensorCard({
       <Card
         className={cn(
           "h-full",
-          activeGlow &&
-            "border-[#059669]/35 dark:border-[#34F5A3]/35 dark:shadow-[0_0_16px_rgba(52,245,163,0.1)]"
+          activeGlow && "border-[#059669]/35 dark:border-[#34F5A3]/40"
         )}
       >
         <CardContent className="flex h-full flex-col justify-between p-5">
