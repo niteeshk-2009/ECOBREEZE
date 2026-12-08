@@ -207,8 +207,8 @@ export function TemperatureMonitor() {
 
       {/* Temperature & Humidity Trend Graphs */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-        <TemperatureChart height={290} />
-        <HumidityChart height={290} />
+        <TemperatureChart height={320} />
+        <HumidityChart height={320} />
       </div>
     </div>
   );

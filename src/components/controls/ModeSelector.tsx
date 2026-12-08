@@ -50,8 +50,8 @@ export function ModeSelector() {
             className={cn(
               "flex items-start gap-3 rounded-2xl border p-4 text-left transition-all cursor-pointer disabled:cursor-not-allowed disabled:opacity-55",
               selected
-                ? "border-[#2869E8]/50 dark:border-[#397BFF]/55 bg-card-secondary shadow-[0_4px_16px_rgba(38,112,255,0.14)]"
-                : "border-line bg-card hover:bg-card-secondary/70"
+                ? "border-[#2864E8]/55 dark:border-[#377BFF]/60 bg-gradient-surface shadow-[0_6px_22px_rgba(40,100,255,0.2)]"
+                : "border-line bg-card hover:bg-hover/60"
             )}
           >
             <div

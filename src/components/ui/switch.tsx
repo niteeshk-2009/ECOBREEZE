@@ -10,7 +10,7 @@ export const Switch = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <SwitchPrimitives.Root
     className={cn(
-      "peer inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border border-line bg-[#DCE4F2] dark:bg-[#252C40] transition-all disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:border-transparent data-[state=checked]:bg-gradient-brand data-[state=checked]:shadow-[0_2px_10px_rgba(38,112,255,0.32)]",
+      "peer inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border border-line bg-[#DCE5F4] dark:bg-[#1C2945] transition-all disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:border-transparent data-[state=checked]:bg-gradient-brand data-[state=checked]:shadow-[0_2px_12px_rgba(40,100,255,0.38)]",
       className
     )}
     {...props}

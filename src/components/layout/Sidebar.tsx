@@ -48,10 +48,10 @@ export function Sidebar({
                 aria-current={isActive ? "page" : undefined}
                 title={isCollapsed ? item.label : undefined}
                 className={cn(
-                  "group relative flex min-h-10 items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-all",
+                  "group relative flex min-h-10.5 items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-all",
                   isActive
-                    ? "bg-gradient-brand text-white shadow-[0_4px_14px_rgba(36,91,255,0.28)]"
-                    : "text-ink-muted hover:bg-card-secondary hover:text-ink",
+                    ? "bg-gradient-brand text-white shadow-[0_6px_22px_rgba(40,100,255,0.42)]"
+                    : "text-ink-muted hover:bg-hover hover:text-ink",
                   isCollapsed && "justify-center px-2"
                 )}
               >
@@ -79,7 +79,7 @@ export function Sidebar({
     <div className="border-t border-line p-3">
       <div
         className={cn(
-          "flex items-center gap-2.5 rounded-xl border border-line bg-card-secondary px-3 py-2.5",
+          "bg-gradient-surface flex items-center gap-2.5 rounded-xl border border-line px-3 py-2.5",
           isCollapsed && "justify-center px-1.5"
         )}
         title={
@@ -88,7 +88,10 @@ export function Sidebar({
             : undefined
         }
       >
-        <Cpu aria-hidden="true" className="h-4 w-4 shrink-0 text-accent" />
+        <Cpu
+          aria-hidden="true"
+          className="h-4 w-4 shrink-0 text-electric"
+        />
         {!isCollapsed && (
           <div className="min-w-0 flex-1">
             <p className="truncate text-xs font-semibold text-ink">ESP32-S2</p>
@@ -122,7 +125,7 @@ export function Sidebar({
             className="flex items-center gap-2.5 rounded-md py-1"
             aria-label="ECOBREEZE Home"
           >
-            <div className="flex h-8.5 w-8.5 shrink-0 items-center justify-center rounded-xl border border-line bg-card-secondary">
+            <div className="flex h-8.5 w-8.5 shrink-0 items-center justify-center rounded-xl border border-line bg-card-secondary shadow-[0_2px_10px_rgba(40,100,255,0.14)]">
               <EcoBreezeLogo className="h-5 w-5" />
             </div>
             {!collapsed && (
@@ -142,7 +145,7 @@ export function Sidebar({
               type="button"
               onClick={onToggleCollapse}
               aria-label="Collapse sidebar"
-              className="flex h-7 w-7 items-center justify-center rounded-lg text-ink-muted hover:bg-card-secondary hover:text-ink transition-colors cursor-pointer"
+              className="flex h-7 w-7 items-center justify-center rounded-lg text-ink-muted hover:bg-hover hover:text-ink transition-colors cursor-pointer"
             >
               <ChevronLeft aria-hidden="true" className="h-4 w-4" />
             </button>
@@ -162,11 +165,11 @@ export function Sidebar({
           aria-label="Navigation menu"
         >
           <div
-            className="fixed inset-0 bg-black/65 backdrop-blur-[1px]"
+            className="fixed inset-0 bg-[#050811]/75 backdrop-blur-[2px]"
             onClick={onCloseMobile}
             aria-hidden="true"
           />
-          <aside className="relative z-10 flex w-64 max-w-[82vw] flex-col border-r border-line bg-sidebar shadow-xl">
+          <aside className="relative z-10 flex w-64 max-w-[82vw] flex-col border-r border-line bg-sidebar shadow-2xl">
             <div className="flex h-15 items-center justify-between border-b border-line px-4">
               <Link
                 href="/"
@@ -189,7 +192,7 @@ export function Sidebar({
                 type="button"
                 onClick={onCloseMobile}
                 aria-label="Close navigation menu"
-                className="flex h-8 w-8 items-center justify-center rounded-lg text-ink-muted hover:bg-card-secondary hover:text-ink cursor-pointer"
+                className="flex h-8 w-8 items-center justify-center rounded-lg text-ink-muted hover:bg-hover hover:text-ink cursor-pointer"
               >
                 <X aria-hidden="true" className="h-4 w-4" />
               </button>

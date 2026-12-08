@@ -11,10 +11,13 @@
   --color-card: var(--bg-card);
   --color-card-secondary: var(--bg-card-secondary);
   --color-elevated: var(--bg-elevated);
+  --color-hover: var(--bg-hover);
   --color-accent: var(--accent-primary);
   --color-accent-ink: var(--accent-ink);
   --color-accent-secondary: var(--accent-secondary);
   --color-electric: var(--accent-electric);
+  --color-royal: var(--accent-royal);
+  --color-light-blue: var(--accent-light-blue);
   --color-cyan-hl: var(--accent-cyan);
   --color-ink: var(--text-primary);
   --color-ink-muted: var(--text-secondary);
@@ -24,23 +27,26 @@
 
 :root {
   color-scheme: light;
-  --bg-main: #f4f6fb;
+  --bg-main: #f3f6fd;
   --bg-sidebar: #ffffff;
   --bg-topbar: #ffffff;
   --bg-card: #ffffff;
   --bg-card-secondary: #edf2fc;
-  --bg-elevated: #edf2fc;
-  --accent-primary: #2869e8;
+  --bg-elevated: #e4ecfa;
+  --bg-hover: #dce7fa;
+  --accent-primary: #2864e8;
   --accent-ink: #ffffff;
-  --accent-secondary: #537fff;
-  --accent-electric: #2869e8;
+  --accent-secondary: #397bff;
+  --accent-electric: #397bff;
+  --accent-royal: #594bff;
+  --accent-light-blue: #65a9ff;
   --accent-cyan: #168dcb;
-  --text-primary: #141b2d;
-  --text-secondary: #69758d;
-  --text-muted: #8491a8;
-  --border-subtle: #e1e7f0;
+  --text-primary: #111b32;
+  --text-secondary: #65738e;
+  --text-muted: #8492ab;
+  --border-subtle: #dfe7f4;
   --scrollbar-track: #edf2fc;
-  --scrollbar-thumb: #c4d1ea;
+  --scrollbar-thumb: #c3d2ec;
   --target-size: 24px;
   accent-color: var(--accent-primary);
   scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
@@ -48,24 +54,27 @@
 
 .dark {
   color-scheme: dark;
-  --bg-main: #101116;
-  --bg-sidebar: #11131b;
-  --bg-topbar: #11131b;
-  --bg-card: #181b27;
-  --bg-card-secondary: #1d2232;
-  --bg-elevated: #252c40;
-  --accent-primary: #397bff;
-  --accent-ink: #f7f9ff;
-  --accent-secondary: #5c9dff;
-  --accent-electric: #2670ff;
-  --accent-cyan: #62b8ff;
-  --text-primary: #f7f9ff;
-  --text-secondary: #a5aec4;
-  --text-muted: #747f99;
-  --border-subtle: #2a3043;
-  --scrollbar-track: #11131b;
-  --scrollbar-thumb: #2a3043;
-  accent-color: var(--accent-primary);
+  --bg-main: #090d18;
+  --bg-sidebar: #0c1120;
+  --bg-topbar: #0c1120;
+  --bg-card: #111a2d;
+  --bg-card-secondary: #16213a;
+  --bg-elevated: #1c2945;
+  --bg-hover: #223454;
+  --accent-primary: #2864ff;
+  --accent-ink: #f7faff;
+  --accent-secondary: #377bff;
+  --accent-electric: #377bff;
+  --accent-royal: #5148ff;
+  --accent-light-blue: #65a9ff;
+  --accent-cyan: #55c7ff;
+  --text-primary: #f7faff;
+  --text-secondary: #a8b6d0;
+  --text-muted: #7485a5;
+  --border-subtle: #263552;
+  --scrollbar-track: #0c1120;
+  --scrollbar-thumb: #263552;
+  accent-color: var(--accent-electric);
   scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
 }
 
@@ -98,7 +107,16 @@ body {
   color: var(--text-primary);
   font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   overflow-wrap: break-word;
-  transition: background-color 0.2s ease, color 0.2s ease;
+  transition: background-color 0.22s ease, color 0.22s ease;
+}
+
+.dark body {
+  background-image: radial-gradient(
+    ellipse 80% 45% at 50% -8%,
+    rgba(40, 100, 255, 0.14),
+    transparent 70%
+  );
+  background-attachment: fixed;
 }
 
 h1,
@@ -113,7 +131,7 @@ li {
 }
 
 :where(a:any-link, button, input, select, textarea, [role="button"], [role="switch"], [role="slider"]):focus-visible {
-  outline: 2px solid var(--accent-primary);
+  outline: 2px solid var(--accent-electric);
   outline-offset: 2px;
 }
 
@@ -122,7 +140,23 @@ li {
 }
 
 .bg-gradient-brand {
-  background-image: linear-gradient(135deg, #245bff, #6948ff);
+  background-image: linear-gradient(135deg, #245bff 0%, #5148ff 100%);
+}
+
+.bg-gradient-surface {
+  background-image: linear-gradient(135deg, #edf2fc 0%, #ffffff 100%);
+}
+
+.dark .bg-gradient-surface {
+  background-image: linear-gradient(135deg, #152b56 0%, #17203d 100%);
+}
+
+.bg-gradient-card {
+  background-color: var(--bg-card);
+}
+
+.dark .bg-gradient-card {
+  background-image: linear-gradient(165deg, #16213a 0%, #111a2d 100%);
 }
 
 .skip-link:where(:not(:focus-within, :active)) {
@@ -146,7 +180,7 @@ li {
   border-radius: 0.5rem;
   background-color: var(--bg-card);
   color: var(--text-primary);
-  border: 1px solid var(--accent-primary);
+  border: 1px solid var(--accent-electric);
   font-size: 0.875rem;
   font-weight: 500;
 }

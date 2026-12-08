@@ -25,8 +25,8 @@ const ICON_TONE_CLASSES: Record<
   NonNullable<SensorCardProps["accentTone"]>,
   string
 > = {
-  blue: "text-[#2869E8] dark:text-[#5C9DFF] bg-[#2869E8]/10 dark:bg-[#397BFF]/15 border-[#2869E8]/20 dark:border-[#397BFF]/35",
-  cyan: "text-[#168DCB] dark:text-[#62B8FF] bg-[#168DCB]/10 dark:bg-[#62B8FF]/15 border-[#168DCB]/20 dark:border-[#62B8FF]/35",
+  blue: "text-[#2864E8] dark:text-[#65A9FF] bg-[#2864E8]/10 dark:bg-[#2864FF]/18 border-[#2864E8]/20 dark:border-[#377BFF]/35",
+  cyan: "text-[#168DCB] dark:text-[#55C7FF] bg-[#168DCB]/10 dark:bg-[#55C7FF]/16 border-[#168DCB]/20 dark:border-[#55C7FF]/35",
   amber:
     "text-[#D97706] dark:text-[#FBBF24] bg-[#D97706]/10 dark:bg-[#F59E0B]/15 border-[#D97706]/25 dark:border-[#F59E0B]/35",
   critical:
@@ -56,9 +56,9 @@ export function SensorCard({
     >
       <Card
         className={cn(
-          "h-full hover:border-accent/40 transition-colors",
+          "h-full hover:border-[#2864E8]/40 dark:hover:border-[#377BFF]/50 dark:hover:shadow-[inset_0_1px_0_rgba(101,169,255,0.14),0_12px_32px_rgba(3,6,14,0.55)]",
           activeGlow &&
-            "border-[#2869E8]/40 dark:border-[#397BFF]/45 dark:shadow-[0_0_20px_rgba(57,123,255,0.14)]"
+            "border-[#2864E8]/45 dark:border-[#377BFF]/55 dark:shadow-[inset_0_1px_0_rgba(101,169,255,0.18),0_0_24px_rgba(40,100,255,0.18)]"
         )}
       >
         <CardContent className="flex h-full flex-col justify-between p-5">
@@ -67,7 +67,7 @@ export function SensorCard({
               <div className="flex min-w-0 items-center gap-3">
                 <div
                   className={cn(
-                    "flex h-9.5 w-9.5 shrink-0 items-center justify-center rounded-xl border",
+                    "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border",
                     ICON_TONE_CLASSES[accentTone]
                   )}
                 >

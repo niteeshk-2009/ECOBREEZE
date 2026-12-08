@@ -38,7 +38,7 @@ interface TemperatureChartProps {
 }
 
 export function TemperatureChart({
-  height = 300,
+  height = 320,
   title = "Temperature History",
   description = "DHT11 ambient temperature (°C) against fan control thresholds",
 }: TemperatureChartProps) {
@@ -52,13 +52,13 @@ export function TemperatureChart({
     return history.slice(-count);
   }, [history, range]);
 
-  const gridColor = isDark ? "#2A3043" : "#E1E7F0";
-  const axisColor = isDark ? "#A5AEC4" : "#69758D";
-  const lineColor = isDark ? "#397BFF" : "#2869E8";
-  const gradTop = isDark ? "#245BFF" : "#2869E8";
-  const gradMid = isDark ? "#6948FF" : "#537FFF";
+  const gridColor = isDark ? "#263552" : "#DFE7F4";
+  const axisColor = isDark ? "#A8B6D0" : "#65738E";
+  const lineColor = isDark ? "#377BFF" : "#2864E8";
+  const gradTop = isDark ? "#245BFF" : "#397BFF";
+  const gradMid = isDark ? "#5148FF" : "#594BFF";
   const activationColor = isDark ? "#FBBF24" : "#D97706";
-  const deactivationColor = isDark ? "#62B8FF" : "#168DCB";
+  const deactivationColor = isDark ? "#55C7FF" : "#168DCB";
 
   return (
     <Card className="h-full">
@@ -82,8 +82,8 @@ export function TemperatureChart({
                 className={cn(
                   "rounded-lg px-3 py-1 text-xs font-medium transition-all cursor-pointer",
                   range === option.value
-                    ? "bg-gradient-brand text-white shadow-2xs"
-                    : "text-ink-muted hover:text-ink"
+                    ? "bg-gradient-brand text-white shadow-[0_2px_10px_rgba(40,100,255,0.35)]"
+                    : "text-ink-muted hover:bg-hover/60 hover:text-ink"
                 )}
               >
                 {option.label}
@@ -131,7 +131,7 @@ export function TemperatureChart({
         {dataSourceMode === "hardware" ? (
           <div
             style={{ height }}
-            className="flex flex-col items-center justify-center rounded-xl border border-dashed border-line bg-card-secondary/70 px-4 text-center"
+            className="bg-gradient-surface flex flex-col items-center justify-center rounded-xl border border-dashed border-line px-4 text-center"
           >
             <WifiOff
               aria-hidden="true"
@@ -141,8 +141,8 @@ export function TemperatureChart({
               HARDWARE DISCONNECTED
             </p>
             <p className="mt-1 max-w-sm text-xs text-ink-muted">
-              Awaiting live DHT11 temperature readings from ESP32-S2. You can
-              enable optional Demo Mode in Settings.
+              Awaiting live DHT11 temperature readings from ESP32-S2. Optional
+              Demo Mode can be enabled in Settings.
             </p>
           </div>
         ) : !mounted ? (
@@ -156,26 +156,39 @@ export function TemperatureChart({
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart
                 data={visibleData}
-                margin={{ top: 12, right: 14, left: 0, bottom: 8 }}
+                margin={{ top: 14, right: 14, left: 0, bottom: 8 }}
               >
                 <defs>
                   <linearGradient id="tempBlueFill" x1="0" y1="0" x2="0" y2="1">
                     <stop
                       offset="0%"
                       stopColor={gradTop}
-                      stopOpacity={isDark ? 0.34 : 0.22}
+                      stopOpacity={isDark ? 0.44 : 0.26}
                     />
                     <stop
                       offset="55%"
                       stopColor={gradMid}
-                      stopOpacity={isDark ? 0.14 : 0.08}
+                      stopOpacity={isDark ? 0.18 : 0.1}
                     />
                     <stop
                       offset="100%"
                       stopColor={gradMid}
-                      stopOpacity={0.0}
+                      stopOpacity={0.01}
                     />
                   </linearGradient>
+                  <filter
+                    id="tempLineGlow"
+                    x="-10%"
+                    y="-20%"
+                    width="120%"
+                    height="140%"
+                  >
+                    <feGaussianBlur stdDeviation="2.5" result="blur" />
+                    <feMerge>
+                      <feMergeNode in="blur" />
+                      <feMergeNode in="SourceGraphic" />
+                    </feMerge>
+                  </filter>
                 </defs>
                 <CartesianGrid
                   strokeDasharray="3 3"
@@ -201,14 +214,14 @@ export function TemperatureChart({
                 />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: isDark ? "#252C40" : "#FFFFFF",
-                    borderColor: isDark ? "#2A3043" : "#E1E7F0",
+                    backgroundColor: isDark ? "#1C2945" : "#FFFFFF",
+                    borderColor: isDark ? "#263552" : "#DFE7F4",
                     borderRadius: "0.75rem",
-                    color: isDark ? "#F7F9FF" : "#141B2D",
+                    color: isDark ? "#F7FAFF" : "#111B32",
                     fontSize: "12px",
                     boxShadow: isDark
-                      ? "0 10px 28px rgba(0, 0, 0, 0.45)"
-                      : "0 4px 16px rgba(20, 27, 45, 0.08)",
+                      ? "0 12px 30px rgba(3, 6, 14, 0.55)"
+                      : "0 6px 20px rgba(40, 100, 232, 0.1)",
                   }}
                   formatter={(value) => [
                     `${Number(value).toFixed(1)} °C`,
@@ -232,10 +245,11 @@ export function TemperatureChart({
                   type="monotone"
                   dataKey="temperatureC"
                   stroke={lineColor}
-                  strokeWidth={2.4}
+                  strokeWidth={2.5}
                   fill="url(#tempBlueFill)"
+                  filter={isDark ? "url(#tempLineGlow)" : undefined}
                   dot={false}
-                  activeDot={{ r: 4, fill: lineColor }}
+                  activeDot={{ r: 4.5, fill: "#65A9FF", stroke: lineColor }}
                   isAnimationActive={false}
                 />
               </AreaChart>

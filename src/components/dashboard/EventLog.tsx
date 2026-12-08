@@ -76,7 +76,7 @@ export function EventLog({
 
       <CardContent>
         {dataSourceMode === "hardware" ? (
-          <div className="flex h-52 flex-col items-center justify-center rounded-xl border border-dashed border-line bg-card-secondary/70 px-4 text-center">
+          <div className="bg-gradient-surface flex h-56 flex-col items-center justify-center rounded-xl border border-dashed border-line px-4 text-center">
             <WifiOff
               aria-hidden="true"
               className="mb-2 h-5 w-5 text-ink-subtle"
@@ -90,7 +90,7 @@ export function EventLog({
             </p>
           </div>
         ) : visibleEvents.length === 0 ? (
-          <div className="flex h-52 flex-col items-center justify-center rounded-xl border border-dashed border-line bg-card-secondary/70 px-4 text-center">
+          <div className="bg-gradient-surface flex h-56 flex-col items-center justify-center rounded-xl border border-dashed border-line px-4 text-center">
             <p className="text-sm font-medium text-ink">No Events Recorded</p>
             <p className="mt-1 text-xs text-ink-muted">
               Events appear when thresholds, modes, or sensor states change.

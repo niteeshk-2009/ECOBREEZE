@@ -20,7 +20,6 @@ import { SensorCard } from "@/components/dashboard/SensorCard";
 import { TemperatureChart } from "@/components/dashboard/TemperatureChart";
 import { Badge, type BadgeProps } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { useSimulation } from "@/hooks/useSimulation";
 import { cn } from "@/lib/utils";
 
@@ -31,7 +30,7 @@ const CONDITION_META: Record<
   normal: {
     label: "NORMAL",
     variant: "normal",
-    dotClass: "bg-[#2869E8] dark:bg-[#397BFF]",
+    dotClass: "bg-[#2864E8] dark:bg-[#377BFF]",
   },
   warning: {
     label: "WARNING",
@@ -107,7 +106,7 @@ export function SystemOverview() {
         <div>
           <div className="flex items-center gap-2">
             <EcoBreezeLogo className="h-4.5 w-4.5" />
-            <span className="text-[11px] font-semibold uppercase tracking-widest text-accent">
+            <span className="text-[11px] font-semibold uppercase tracking-widest text-electric">
               ECOBREEZE
             </span>
           </div>
@@ -121,7 +120,7 @@ export function SystemOverview() {
 
         {dataSourceMode === "demo" ? (
           <Badge variant="info" className="self-start sm:self-auto">
-            DEMO MODE — Simulated Telemetry
+            Demo Mode Active — Simulated Data
           </Badge>
         ) : (
           <Badge variant="inactive" className="self-start sm:self-auto">
@@ -134,10 +133,10 @@ export function SystemOverview() {
       {/* Hardware Connection Panel when Disconnected */}
       {isHardwareDisconnected && (
         <section aria-label="Hardware connection status">
-          <div className="rounded-2xl border border-[#2869E8]/25 dark:border-[#397BFF]/30 bg-gradient-brand p-[1px] shadow-[0_6px_24px_rgba(36,91,255,0.16)]">
-            <div className="flex flex-col justify-between gap-4 rounded-[15px] bg-card px-5 py-4 sm:flex-row sm:items-center">
+          <div className="rounded-2xl bg-gradient-brand p-[1px] shadow-[0_8px_28px_rgba(40,100,255,0.2)]">
+            <div className="bg-gradient-surface flex flex-col justify-between gap-4 rounded-[15px] px-5 py-4 sm:flex-row sm:items-center">
               <div className="flex items-start gap-3.5">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-brand text-white shadow-[0_4px_14px_rgba(36,91,255,0.28)]">
+                <div className="flex h-10.5 w-10.5 shrink-0 items-center justify-center rounded-xl bg-gradient-brand text-white shadow-[0_4px_16px_rgba(40,100,255,0.38)]">
                   <Cpu aria-hidden="true" className="h-5 w-5" />
                 </div>
                 <div>
@@ -148,10 +147,9 @@ export function SystemOverview() {
                     <Badge variant="inactive">ESP32-S2 Offline</Badge>
                   </div>
                   <p className="mt-1 text-xs text-ink-muted">
-                    No physical ESP32-S2 controller is currently attached. Live
-                    DHT11 readings and fan commands are suspended until hardware
-                    connects, or you can explicitly enable optional Demo Mode in
-                    Settings.
+                    No physical ESP32-S2 controller is currently connected. Live
+                    DHT11 readings and fan commands remain inactive until
+                    hardware connects, or enable optional Demo Mode in Settings.
                   </p>
                 </div>
               </div>
@@ -172,58 +170,56 @@ export function SystemOverview() {
         </section>
       )}
 
-      {/* A. System Status Strip */}
+      {/* A. Layered Midnight-Blue System Status Strip */}
       <section aria-label="System status">
-        <Card>
-          <CardContent className="grid grid-cols-2 divide-y divide-line p-0 sm:grid-cols-4 sm:divide-x sm:divide-y-0">
-            <div className="flex items-center justify-between gap-2 px-4 py-3.5">
-              <span className="text-xs text-ink-muted">Operating Mode</span>
-              <Badge variant={operatingMode === "AUTO" ? "info" : "warning"}>
-                {operatingMode}
-              </Badge>
-            </div>
+        <div className="bg-gradient-surface grid grid-cols-2 divide-y divide-line rounded-2xl border border-line shadow-[0_4px_20px_rgba(40,100,232,0.05)] dark:shadow-[inset_0_1px_0_rgba(101,169,255,0.1),0_10px_28px_rgba(3,6,14,0.45)] sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+          <div className="flex items-center justify-between gap-2 px-4 py-3.5">
+            <span className="text-xs text-ink-muted">Operating Mode</span>
+            <Badge variant={operatingMode === "AUTO" ? "info" : "warning"}>
+              {operatingMode}
+            </Badge>
+          </div>
 
-            <div className="flex items-center justify-between gap-2 px-4 py-3.5">
-              <span className="text-xs text-ink-muted">Hardware</span>
-              <span className="text-xs font-semibold text-ink">
-                {dataSourceMode === "demo" ? "Simulated" : "Disconnected"}
-              </span>
-            </div>
+          <div className="flex items-center justify-between gap-2 px-4 py-3.5">
+            <span className="text-xs text-ink-muted">Hardware</span>
+            <span className="text-xs font-semibold text-ink">
+              {dataSourceMode === "demo" ? "Simulated" : "Disconnected"}
+            </span>
+          </div>
 
-            <div className="flex items-center justify-between gap-2 px-4 py-3.5">
-              <span className="text-xs text-ink-muted">Fan Status</span>
-              <Badge
-                variant={
-                  isHardwareDisconnected
-                    ? "inactive"
-                    : telemetry.motorOn
-                      ? "brand"
-                      : "inactive"
-                }
-              >
-                {isHardwareDisconnected
-                  ? "OFFLINE"
+          <div className="flex items-center justify-between gap-2 px-4 py-3.5">
+            <span className="text-xs text-ink-muted">Fan Status</span>
+            <Badge
+              variant={
+                isHardwareDisconnected
+                  ? "inactive"
                   : telemetry.motorOn
-                    ? "ON"
-                    : "OFF"}
-              </Badge>
-            </div>
+                    ? "brand"
+                    : "inactive"
+              }
+            >
+              {isHardwareDisconnected
+                ? "OFFLINE"
+                : telemetry.motorOn
+                  ? "ON"
+                  : "OFF"}
+            </Badge>
+          </div>
 
-            <div className="flex items-center justify-between gap-2 px-4 py-3.5">
-              <span className="text-xs text-ink-muted">Condition</span>
-              <Badge variant={conditionInfo.variant}>
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    "h-1.5 w-1.5 rounded-full",
-                    conditionInfo.dotClass
-                  )}
-                />
-                <span>{conditionInfo.label}</span>
-              </Badge>
-            </div>
-          </CardContent>
-        </Card>
+          <div className="flex items-center justify-between gap-2 px-4 py-3.5">
+            <span className="text-xs text-ink-muted">Condition</span>
+            <Badge variant={conditionInfo.variant}>
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "h-1.5 w-1.5 rounded-full",
+                  conditionInfo.dotClass
+                )}
+              />
+              <span>{conditionInfo.label}</span>
+            </Badge>
+          </div>
+        </div>
       </section>
 
       {/* B. Three Main Metric Cards */}
@@ -341,8 +337,8 @@ export function SystemOverview() {
         aria-label="Temperature and humidity history charts"
         className="grid grid-cols-1 gap-5 lg:grid-cols-2"
       >
-        <TemperatureChart height={290} />
-        <HumidityChart height={290} />
+        <TemperatureChart height={320} />
+        <HumidityChart height={320} />
       </section>
 
       {/* E & F. Fan Operation Summary + Recent System Events */}

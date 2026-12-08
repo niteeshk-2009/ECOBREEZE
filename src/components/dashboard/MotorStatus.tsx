@@ -67,17 +67,17 @@ export function MotorStatus({ showControlLink = true }: MotorStatusProps) {
       <CardContent className="flex flex-1 flex-col justify-between gap-4">
         <div
           className={cn(
-            "flex items-center gap-3.5 rounded-xl border p-3.5 transition-colors",
+            "bg-gradient-surface flex items-center gap-3.5 rounded-xl border p-4 transition-colors",
             motorActive
-              ? "border-[#397BFF]/40 bg-card-secondary"
-              : "border-line bg-card-secondary"
+              ? "border-[#377BFF]/45 dark:shadow-[0_0_20px_rgba(40,100,255,0.16)]"
+              : "border-line"
           )}
         >
           <div
             className={cn(
               "flex h-12 w-12 shrink-0 items-center justify-center rounded-full border transition-all",
               motorActive
-                ? "border-transparent bg-gradient-brand text-white shadow-[0_4px_16px_rgba(36,91,255,0.35)]"
+                ? "border-transparent bg-gradient-brand text-white shadow-[0_4px_18px_rgba(40,100,255,0.45)]"
                 : "border-line bg-card text-ink-muted"
             )}
             aria-hidden="true"
@@ -102,7 +102,7 @@ export function MotorStatus({ showControlLink = true }: MotorStatusProps) {
               </span>
             </div>
             <div
-              className="h-2 w-full overflow-hidden rounded-full bg-[#E1E7F0] dark:bg-[#11131B]"
+              className="h-2 w-full overflow-hidden rounded-full bg-[#DFE7F4] dark:bg-[#090D18]"
               role="progressbar"
               aria-label="Commanded motor PWM output percentage"
               aria-valuemin={0}
@@ -123,7 +123,7 @@ export function MotorStatus({ showControlLink = true }: MotorStatusProps) {
           </div>
         </div>
 
-        <dl className="divide-y divide-line rounded-xl border border-line bg-card-secondary/70 text-xs">
+        <dl className="divide-y divide-line rounded-xl border border-line bg-card-secondary/80 text-xs">
           <div className="flex items-center justify-between px-3.5 py-2.5">
             <dt className="text-ink-muted">Operating Mode</dt>
             <dd className="font-semibold text-ink">
