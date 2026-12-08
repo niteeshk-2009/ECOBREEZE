@@ -17,7 +17,7 @@ interface SensorCardProps {
   icon: LucideIcon;
   footerLeft: React.ReactNode;
   footerRight: React.ReactNode;
-  accentTone?: "emerald" | "cyan" | "amber" | "critical" | "neutral";
+  accentTone?: "blue" | "cyan" | "amber" | "critical" | "neutral";
   activeGlow?: boolean;
 }
 
@@ -25,14 +25,13 @@ const ICON_TONE_CLASSES: Record<
   NonNullable<SensorCardProps["accentTone"]>,
   string
 > = {
-  emerald:
-    "text-[#059669] dark:text-[#34F5A3] bg-[#059669]/10 dark:bg-[#34F5A3]/12 border-[#059669]/20 dark:border-[#34F5A3]/30",
-  cyan: "text-[#0891B2] dark:text-[#67E8F9] bg-[#0891B2]/10 dark:bg-[#67E8F9]/12 border-[#0891B2]/20 dark:border-[#67E8F9]/30",
+  blue: "text-[#2869E8] dark:text-[#5C9DFF] bg-[#2869E8]/10 dark:bg-[#397BFF]/15 border-[#2869E8]/20 dark:border-[#397BFF]/35",
+  cyan: "text-[#168DCB] dark:text-[#62B8FF] bg-[#168DCB]/10 dark:bg-[#62B8FF]/15 border-[#168DCB]/20 dark:border-[#62B8FF]/35",
   amber:
-    "text-[#D97706] dark:text-[#FBBF24] bg-[#D97706]/10 dark:bg-[#FBBF24]/12 border-[#D97706]/25 dark:border-[#FBBF24]/30",
+    "text-[#D97706] dark:text-[#FBBF24] bg-[#D97706]/10 dark:bg-[#F59E0B]/15 border-[#D97706]/25 dark:border-[#F59E0B]/35",
   critical:
-    "text-[#DC2626] dark:text-[#FB7185] bg-[#DC2626]/10 dark:bg-[#FB7185]/12 border-[#DC2626]/25 dark:border-[#FB7185]/30",
-  neutral: "text-ink-muted bg-elevated border-line",
+    "text-[#DC2626] dark:text-[#FB7185] bg-[#DC2626]/10 dark:bg-[#F43F5E]/15 border-[#DC2626]/25 dark:border-[#F43F5E]/35",
+  neutral: "text-ink-muted bg-card-secondary border-line",
 };
 
 export function SensorCard({
@@ -45,7 +44,7 @@ export function SensorCard({
   icon: Icon,
   footerLeft,
   footerRight,
-  accentTone = "emerald",
+  accentTone = "blue",
   activeGlow = false,
 }: SensorCardProps) {
   return (
@@ -57,8 +56,9 @@ export function SensorCard({
     >
       <Card
         className={cn(
-          "h-full",
-          activeGlow && "border-[#059669]/35 dark:border-[#34F5A3]/40"
+          "h-full hover:border-accent/40 transition-colors",
+          activeGlow &&
+            "border-[#2869E8]/40 dark:border-[#397BFF]/45 dark:shadow-[0_0_20px_rgba(57,123,255,0.14)]"
         )}
       >
         <CardContent className="flex h-full flex-col justify-between p-5">
@@ -67,7 +67,7 @@ export function SensorCard({
               <div className="flex min-w-0 items-center gap-3">
                 <div
                   className={cn(
-                    "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border",
+                    "flex h-9.5 w-9.5 shrink-0 items-center justify-center rounded-xl border",
                     ICON_TONE_CLASSES[accentTone]
                   )}
                 >

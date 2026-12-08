@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 import { EcoBreezeLogo } from "@/components/brand/EcoBreezeLogo";
 import { NAV_ITEMS } from "@/components/layout/nav-items";
+import { useSimulation } from "@/hooks/useSimulation";
 import { cn } from "@/lib/utils";
 
 interface SidebarProps {
@@ -22,6 +23,7 @@ export function Sidebar({
   onCloseMobile,
 }: SidebarProps) {
   const pathname = usePathname();
+  const { dataSourceMode } = useSimulation();
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -33,8 +35,8 @@ export function Sidebar({
   }, [mobileOpen, onCloseMobile]);
 
   const renderNavLinks = (isCollapsed: boolean) => (
-    <nav aria-label="Primary" className="flex-1 px-2.5 py-4">
-      <ul className="space-y-1">
+    <nav aria-label="Primary" className="flex-1 px-3 py-4">
+      <ul className="space-y-1.5">
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
           const isActive = pathname === item.href;
@@ -46,25 +48,19 @@ export function Sidebar({
                 aria-current={isActive ? "page" : undefined}
                 title={isCollapsed ? item.label : undefined}
                 className={cn(
-                  "group relative flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+                  "group relative flex min-h-10 items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-all",
                   isActive
-                    ? "bg-elevated text-ink border border-line"
-                    : "text-ink-muted hover:bg-hover hover:text-ink border border-transparent",
+                    ? "bg-gradient-brand text-white shadow-[0_4px_14px_rgba(36,91,255,0.28)]"
+                    : "text-ink-muted hover:bg-card-secondary hover:text-ink",
                   isCollapsed && "justify-center px-2"
                 )}
               >
-                {isActive && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute left-0 top-2 bottom-2 w-0.5 rounded-r-full bg-accent"
-                  />
-                )}
                 <Icon
                   aria-hidden="true"
                   className={cn(
                     "h-4 w-4 shrink-0 transition-colors",
                     isActive
-                      ? "text-accent"
+                      ? "text-white"
                       : "text-ink-muted group-hover:text-ink"
                   )}
                 />
@@ -83,16 +79,22 @@ export function Sidebar({
     <div className="border-t border-line p-3">
       <div
         className={cn(
-          "flex items-center gap-2.5 rounded-lg border border-line bg-elevated px-2.5 py-2",
+          "flex items-center gap-2.5 rounded-xl border border-line bg-card-secondary px-3 py-2.5",
           isCollapsed && "justify-center px-1.5"
         )}
-        title={isCollapsed ? "ESP32-S2: Disconnected" : undefined}
+        title={
+          isCollapsed
+            ? `ESP32-S2: ${dataSourceMode === "demo" ? "Demo Simulated" : "Disconnected"}`
+            : undefined
+        }
       >
-        <Cpu aria-hidden="true" className="h-4 w-4 shrink-0 text-ink-muted" />
+        <Cpu aria-hidden="true" className="h-4 w-4 shrink-0 text-accent" />
         {!isCollapsed && (
           <div className="min-w-0 flex-1">
-            <p className="truncate text-xs font-medium text-ink">ESP32-S2</p>
-            <p className="truncate text-[11px] text-ink-muted">Disconnected</p>
+            <p className="truncate text-xs font-semibold text-ink">ESP32-S2</p>
+            <p className="truncate text-[11px] text-ink-muted">
+              {dataSourceMode === "demo" ? "Demo Simulated" : "Disconnected"}
+            </p>
           </div>
         )}
       </div>
@@ -106,12 +108,12 @@ export function Sidebar({
         aria-label="Sidebar navigation"
         className={cn(
           "hidden lg:flex lg:flex-col lg:shrink-0 border-r border-line bg-sidebar transition-[width] duration-200 ease-out",
-          collapsed ? "lg:w-[68px]" : "lg:w-60"
+          collapsed ? "lg:w-[70px]" : "lg:w-62"
         )}
       >
         <div
           className={cn(
-            "flex h-14 items-center border-b border-line px-3.5",
+            "flex h-15 items-center border-b border-line px-3.5",
             collapsed ? "justify-center" : "justify-between"
           )}
         >
@@ -120,7 +122,7 @@ export function Sidebar({
             className="flex items-center gap-2.5 rounded-md py-1"
             aria-label="ECOBREEZE Home"
           >
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-line bg-elevated">
+            <div className="flex h-8.5 w-8.5 shrink-0 items-center justify-center rounded-xl border border-line bg-card-secondary">
               <EcoBreezeLogo className="h-5 w-5" />
             </div>
             {!collapsed && (
@@ -140,7 +142,7 @@ export function Sidebar({
               type="button"
               onClick={onToggleCollapse}
               aria-label="Collapse sidebar"
-              className="flex h-7 w-7 items-center justify-center rounded-md text-ink-muted hover:bg-hover hover:text-ink transition-colors cursor-pointer"
+              className="flex h-7 w-7 items-center justify-center rounded-lg text-ink-muted hover:bg-card-secondary hover:text-ink transition-colors cursor-pointer"
             >
               <ChevronLeft aria-hidden="true" className="h-4 w-4" />
             </button>
@@ -164,14 +166,14 @@ export function Sidebar({
             onClick={onCloseMobile}
             aria-hidden="true"
           />
-          <aside className="relative z-10 flex w-64 max-w-[82vw] flex-col border-r border-line bg-sidebar shadow-lg">
-            <div className="flex h-14 items-center justify-between border-b border-line px-4">
+          <aside className="relative z-10 flex w-64 max-w-[82vw] flex-col border-r border-line bg-sidebar shadow-xl">
+            <div className="flex h-15 items-center justify-between border-b border-line px-4">
               <Link
                 href="/"
                 onClick={onCloseMobile}
                 className="flex items-center gap-2.5"
               >
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-elevated">
+                <div className="flex h-8.5 w-8.5 items-center justify-center rounded-xl border border-line bg-card-secondary">
                   <EcoBreezeLogo className="h-5 w-5" />
                 </div>
                 <div className="leading-none">
@@ -187,7 +189,7 @@ export function Sidebar({
                 type="button"
                 onClick={onCloseMobile}
                 aria-label="Close navigation menu"
-                className="flex h-8 w-8 items-center justify-center rounded-lg text-ink-muted hover:bg-hover hover:text-ink cursor-pointer"
+                className="flex h-8 w-8 items-center justify-center rounded-lg text-ink-muted hover:bg-card-secondary hover:text-ink cursor-pointer"
               >
                 <X aria-hidden="true" className="h-4 w-4" />
               </button>

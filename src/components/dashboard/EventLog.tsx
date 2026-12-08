@@ -6,6 +6,7 @@ import {
   Power,
   SlidersHorizontal,
   Thermometer,
+  WifiOff,
 } from "lucide-react";
 import { Badge, type BadgeProps } from "@/components/ui/badge";
 import {
@@ -22,7 +23,6 @@ import type { EventSeverity, SystemEvent, SystemEventType } from "@/types/system
 interface EventLogProps {
   maxItems?: number;
   title?: string;
-  description?: string;
 }
 
 const SEVERITY_BADGE: Record<EventSeverity, BadgeProps["variant"]> = {
@@ -52,32 +52,45 @@ function getEventIcon(type: SystemEventType) {
 
 export function EventLog({
   maxItems = 6,
-  title = "Recent Events",
-  description = "Threshold transitions, motor switching, mode changes, and sensor availability",
+  title = "Recent System Events",
 }: EventLogProps) {
   const { events, dataSourceMode } = useSimulation();
 
   const visibleEvents: SystemEvent[] = events.slice(0, maxItems);
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-base">{title}</CardTitle>
-        <CardDescription>{description}</CardDescription>
+    <Card className="h-full">
+      <CardHeader className="flex flex-row items-start justify-between gap-2">
+        <div>
+          <CardTitle className="text-base">{title}</CardTitle>
+          <CardDescription>
+            {dataSourceMode === "demo"
+              ? "Simulated threshold, motor, mode, and sensor transitions"
+              : "Actual ESP32-S2 hardware telemetry events"}
+          </CardDescription>
+        </div>
+        <Badge variant={dataSourceMode === "demo" ? "info" : "inactive"}>
+          {dataSourceMode === "demo" ? "Simulated" : "Hardware"}
+        </Badge>
       </CardHeader>
 
       <CardContent>
         {dataSourceMode === "hardware" ? (
-          <div className="flex h-36 flex-col items-center justify-center rounded-lg border border-dashed border-line bg-elevated/50 px-4 text-center">
-            <p className="text-sm font-medium text-ink">
-              No Hardware Telemetry Events
+          <div className="flex h-52 flex-col items-center justify-center rounded-xl border border-dashed border-line bg-card-secondary/70 px-4 text-center">
+            <WifiOff
+              aria-hidden="true"
+              className="mb-2 h-5 w-5 text-ink-subtle"
+            />
+            <p className="text-sm font-semibold text-ink">
+              HARDWARE DISCONNECTED
             </p>
-            <p className="mt-1 text-xs text-ink-muted">
-              ESP32-S2 is currently disconnected.
+            <p className="mt-1 max-w-sm text-xs text-ink-muted">
+              No actual hardware events recorded while ESP32-S2 is offline.
+              Simulated events are not displayed in Hardware Mode.
             </p>
           </div>
         ) : visibleEvents.length === 0 ? (
-          <div className="flex h-36 flex-col items-center justify-center rounded-lg border border-dashed border-line bg-elevated/50 px-4 text-center">
+          <div className="flex h-52 flex-col items-center justify-center rounded-xl border border-dashed border-line bg-card-secondary/70 px-4 text-center">
             <p className="text-sm font-medium text-ink">No Events Recorded</p>
             <p className="mt-1 text-xs text-ink-muted">
               Events appear when thresholds, modes, or sensor states change.
@@ -93,7 +106,7 @@ export function EventLog({
                   className="flex items-center justify-between gap-4 py-2.5 first:pt-0 last:pb-0"
                 >
                   <div className="flex min-w-0 items-center gap-3">
-                    <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-line bg-elevated text-ink-muted">
+                    <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-line bg-card-secondary text-accent">
                       <Icon aria-hidden="true" className="h-3.5 w-3.5" />
                     </div>
                     <div className="min-w-0">

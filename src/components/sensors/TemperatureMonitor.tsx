@@ -7,6 +7,7 @@ import {
   ArrowUpRight,
   Thermometer,
   Waves,
+  WifiOff,
 } from "lucide-react";
 import { TemperatureThreshold } from "@/components/controls/TemperatureThreshold";
 import { HumidityChart } from "@/components/dashboard/HumidityChart";
@@ -34,6 +35,7 @@ export function TemperatureMonitor() {
   } = useSimulation();
 
   const isDhtUnavailable = telemetry.availability.dht11 !== "simulated";
+  const isDisconnected = dataSourceMode === "hardware";
 
   const statusBadge: BadgeProps["variant"] =
     temperatureStatus === "HIGH"
@@ -64,7 +66,12 @@ export function TemperatureMonitor() {
           </p>
         </div>
 
-        {dataSourceMode === "demo" && (
+        {isDisconnected ? (
+          <Badge variant="inactive" className="self-start sm:self-auto">
+            <WifiOff aria-hidden="true" className="h-3 w-3" />
+            <span>HARDWARE DISCONNECTED</span>
+          </Badge>
+        ) : (
           <Button
             variant={isDhtUnavailable ? "default" : "outline"}
             size="sm"
@@ -91,7 +98,9 @@ export function TemperatureMonitor() {
                 <span>Live DHT11 Readings</span>
               </CardTitle>
               <CardDescription>
-                Current temperature, humidity, and classification
+                {isDisconnected
+                  ? "ESP32-S2 hardware disconnected"
+                  : "Current temperature, humidity, and classification"}
               </CardDescription>
             </div>
             <Badge variant={statusBadge}>{temperatureStatus}</Badge>
@@ -99,7 +108,7 @@ export function TemperatureMonitor() {
 
           <CardContent className="space-y-5">
             <div className="grid grid-cols-2 gap-4">
-              <div className="rounded-lg border border-line bg-elevated p-4">
+              <div className="rounded-xl border border-line bg-card-secondary p-4">
                 <span className="text-xs font-medium text-ink-muted">
                   Temperature
                 </span>
@@ -115,18 +124,20 @@ export function TemperatureMonitor() {
                   <TrendIcon aria-hidden="true" className="h-3.5 w-3.5" />
                   {telemetry.temperatureC !== null
                     ? temperatureTrend
-                    : "Unavailable"}
+                    : isDisconnected
+                      ? "Disconnected"
+                      : "Unavailable"}
                 </span>
               </div>
 
-              <div className="rounded-lg border border-line bg-elevated p-4">
+              <div className="rounded-xl border border-line bg-card-secondary p-4">
                 <div className="flex items-center justify-between gap-1">
                   <span className="text-xs font-medium text-ink-muted">
                     Humidity
                   </span>
                   <Waves
                     aria-hidden="true"
-                    className="h-3.5 w-3.5 text-accent-secondary"
+                    className="h-3.5 w-3.5 text-cyan-hl"
                   />
                 </div>
                 <div className="mt-2 flex items-baseline gap-1">
@@ -144,13 +155,13 @@ export function TemperatureMonitor() {
             </div>
 
             <div className="grid grid-cols-2 gap-3 text-xs">
-              <div className="rounded-lg border border-line bg-elevated/60 dark:bg-elevated/40 px-3.5 py-2.5">
+              <div className="rounded-xl border border-line bg-card-secondary/70 px-3.5 py-2.5">
                 <span className="text-ink-muted">Activation Threshold</span>
                 <p className="mt-0.5 text-sm font-semibold text-ink tabular-nums">
                   {thresholds.activationTempC.toFixed(1)} °C
                 </p>
               </div>
-              <div className="rounded-lg border border-line bg-elevated/60 dark:bg-elevated/40 px-3.5 py-2.5">
+              <div className="rounded-xl border border-line bg-card-secondary/70 px-3.5 py-2.5">
                 <span className="text-ink-muted">Deactivation Threshold</span>
                 <p className="mt-0.5 text-sm font-semibold text-ink tabular-nums">
                   {thresholds.deactivationTempC.toFixed(1)} °C
@@ -162,7 +173,7 @@ export function TemperatureMonitor() {
               <span className="inline-flex items-center gap-1.5">
                 <span
                   aria-hidden="true"
-                  className="h-2 w-2 rounded-full bg-[#059669] dark:bg-[#34F5A3]"
+                  className="h-2 w-2 rounded-full bg-[#2869E8] dark:bg-[#397BFF]"
                 />
                 NORMAL (&lt;{" "}
                 {Math.max(

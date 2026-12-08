@@ -62,7 +62,7 @@ export class Esp32HardwareProviderStub implements TelemetryProvider {
         dht11: "disconnected",
         motorDriver: "disconnected",
       },
-      timestamp: new Date().toISOString(),
+      timestamp: "",
     };
   }
 }

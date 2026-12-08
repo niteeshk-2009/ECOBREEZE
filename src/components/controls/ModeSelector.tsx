@@ -48,18 +48,18 @@ export function ModeSelector() {
             disabled={dataSourceMode === "hardware"}
             onClick={() => setOperatingMode(mode.value)}
             className={cn(
-              "flex items-start gap-3 rounded-xl border p-4 text-left transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-50",
+              "flex items-start gap-3 rounded-2xl border p-4 text-left transition-all cursor-pointer disabled:cursor-not-allowed disabled:opacity-55",
               selected
-                ? "border-accent bg-elevated shadow-2xs"
-                : "border-line bg-card hover:bg-hover"
+                ? "border-[#2869E8]/50 dark:border-[#397BFF]/55 bg-card-secondary shadow-[0_4px_16px_rgba(38,112,255,0.14)]"
+                : "border-line bg-card hover:bg-card-secondary/70"
             )}
           >
             <div
               className={cn(
-                "mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border",
+                "mt-0.5 flex h-9.5 w-9.5 shrink-0 items-center justify-center rounded-xl border",
                 selected
-                  ? "border-accent/35 bg-accent/12 text-accent"
-                  : "border-line bg-elevated text-ink-muted"
+                  ? "border-transparent bg-gradient-brand text-white"
+                  : "border-line bg-card-secondary text-ink-muted"
               )}
             >
               <Icon aria-hidden="true" className="h-4.5 w-4.5" />
@@ -73,8 +73,8 @@ export function ModeSelector() {
                   className={cn(
                     "h-2.5 w-2.5 rounded-full border",
                     selected
-                      ? "border-accent bg-accent"
-                      : "border-ink-muted/50 bg-transparent"
+                      ? "border-transparent bg-gradient-brand"
+                      : "border-ink-subtle/60 bg-transparent"
                   )}
                   aria-hidden="true"
                 />

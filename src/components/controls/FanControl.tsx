@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, Cpu, Info, Sliders } from "lucide-react";
+import { AlertTriangle, Cpu, Info, Sliders, WifiOff } from "lucide-react";
 import { ModeSelector } from "@/components/controls/ModeSelector";
 import { TemperatureThreshold } from "@/components/controls/TemperatureThreshold";
 import { MotorStatus } from "@/components/dashboard/MotorStatus";
@@ -65,26 +65,35 @@ export function FanControl() {
   return (
     <div className="space-y-6">
       {/* Page Heading */}
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-ink">
-          Fan Control
-        </h1>
-        <p className="mt-1 text-sm text-ink-muted">
-          Configure automatic temperature hysteresis or manual PWM override for
-          the 12V DC gear motor.
-        </p>
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight text-ink">
+            Fan Control
+          </h1>
+          <p className="mt-1 text-sm text-ink-muted">
+            Configure automatic temperature hysteresis or manual PWM override
+            for the 12V DC gear motor.
+          </p>
+        </div>
+
+        {isDisconnected && (
+          <Badge variant="inactive" className="self-start sm:self-auto">
+            <WifiOff aria-hidden="true" className="h-3 w-3" />
+            <span>HARDWARE DISCONNECTED</span>
+          </Badge>
+        )}
       </div>
 
-      {/* Simulation / Hardware Status Notice */}
-      <div className="flex items-start gap-3 rounded-xl border border-line bg-card px-4 py-3 text-xs text-ink-muted">
+      {/* Hardware / Demo Notice */}
+      <div className="flex items-start gap-3 rounded-2xl border border-line bg-card px-4 py-3 text-xs text-ink-muted">
         <Info
           aria-hidden="true"
-          className="mt-0.5 h-4 w-4 shrink-0 text-accent-secondary"
+          className="mt-0.5 h-4 w-4 shrink-0 text-cyan-hl"
         />
         <p>
           {isDisconnected
-            ? "Hardware is disconnected. Fan controls are disabled until an ESP32-S2 connection is established or Demo Simulation is enabled in Settings."
-            : "Simulation active: Mode changes, thresholds, and PWM slider commands update the simulated L298N driver state only. No physical motor is connected."}
+            ? "HARDWARE DISCONNECTED: Motor and mode controls are disabled until an ESP32-S2 controller is connected, or until you enable optional Demo Mode in Settings."
+            : "DEMO MODE: Mode changes, thresholds, and PWM slider commands update the simulated L298N driver state only. No physical motor is connected."}
         </p>
       </div>
 
@@ -99,10 +108,16 @@ export function FanControl() {
         <div
           className={cn(
             "space-y-5 xl:col-span-4 transition-opacity",
-            !isAuto && "opacity-60"
+            (!isAuto || isDisconnected) && "opacity-60"
           )}
         >
-          <Card className={cn(isAuto && "border-accent/50")}>
+          <Card
+            className={cn(
+              isAuto &&
+                !isDisconnected &&
+                "border-[#2869E8]/45 dark:border-[#397BFF]/50"
+            )}
+          >
             <CardHeader className="flex flex-row items-start justify-between gap-2">
               <div>
                 <CardTitle className="flex items-center gap-2 text-base">
@@ -113,14 +128,22 @@ export function FanControl() {
                   Temperature-driven hysteresis control
                 </CardDescription>
               </div>
-              <Badge variant={isAuto ? "normal" : "inactive"}>
-                {isAuto ? "ACTIVE" : "INACTIVE"}
+              <Badge
+                variant={
+                  isDisconnected ? "inactive" : isAuto ? "brand" : "inactive"
+                }
+              >
+                {isDisconnected
+                  ? "OFFLINE"
+                  : isAuto
+                    ? "ACTIVE"
+                    : "INACTIVE"}
               </Badge>
             </CardHeader>
 
             <CardContent className="space-y-4">
               <div className="grid grid-cols-2 gap-3 text-xs">
-                <div className="rounded-lg border border-line bg-elevated p-3">
+                <div className="rounded-xl border border-line bg-card-secondary p-3">
                   <span className="text-ink-muted">Current Temp</span>
                   <p className="mt-1 text-lg font-semibold text-ink tabular-nums">
                     {telemetry.temperatureC !== null
@@ -128,16 +151,20 @@ export function FanControl() {
                       : "--.- °C"}
                   </p>
                 </div>
-                <div className="rounded-lg border border-line bg-elevated p-3">
+                <div className="rounded-xl border border-line bg-card-secondary p-3">
                   <span className="text-ink-muted">Auto State</span>
                   <p className="mt-1 text-sm font-semibold text-ink">
-                    {autoPhaseDetails[autoControlPhase].label}
+                    {isDisconnected
+                      ? "Disconnected"
+                      : autoPhaseDetails[autoControlPhase].label}
                   </p>
                 </div>
               </div>
 
-              <p className="rounded-lg border border-line bg-elevated/60 dark:bg-elevated/40 px-3.5 py-2.5 text-xs text-ink-muted">
-                {autoPhaseDetails[autoControlPhase].description}
+              <p className="rounded-xl border border-line bg-card-secondary/70 px-3.5 py-2.5 text-xs text-ink-muted">
+                {isDisconnected
+                  ? "Awaiting ESP32-S2 hardware connection before automatic hysteresis evaluation can begin."
+                  : autoPhaseDetails[autoControlPhase].description}
               </p>
             </CardContent>
           </Card>
@@ -152,13 +179,15 @@ export function FanControl() {
         <div
           className={cn(
             "xl:col-span-4 transition-opacity",
-            !isManual && "opacity-60"
+            (!isManual || isDisconnected) && "opacity-60"
           )}
         >
           <Card
             className={cn(
               "h-full",
-              isManual && "border-[#D97706]/50 dark:border-[#FBBF24]/45"
+              isManual &&
+                !isDisconnected &&
+                "border-[#D97706]/50 dark:border-[#FBBF24]/45"
             )}
           >
             <CardHeader className="flex flex-row items-start justify-between gap-2">
@@ -174,13 +203,25 @@ export function FanControl() {
                   Direct ON/OFF and commanded PWM output
                 </CardDescription>
               </div>
-              <Badge variant={isManual ? "warning" : "inactive"}>
-                {isManual ? "OVERRIDE ACTIVE" : "STANDBY"}
+              <Badge
+                variant={
+                  isDisconnected
+                    ? "inactive"
+                    : isManual
+                      ? "warning"
+                      : "inactive"
+                }
+              >
+                {isDisconnected
+                  ? "OFFLINE"
+                  : isManual
+                    ? "OVERRIDE ACTIVE"
+                    : "STANDBY"}
               </Badge>
             </CardHeader>
 
             <CardContent className="space-y-5">
-              <div className="flex items-start gap-2.5 rounded-lg border border-[#D97706]/30 bg-[#D97706]/10 px-3.5 py-2.5 text-xs text-[#B45309] dark:border-[#FBBF24]/30 dark:bg-[#FBBF24]/10 dark:text-[#FBBF24]">
+              <div className="flex items-start gap-2.5 rounded-xl border border-[#D97706]/30 bg-[#D97706]/10 px-3.5 py-2.5 text-xs text-[#B45309] dark:border-[#F59E0B]/35 dark:bg-[#F59E0B]/15 dark:text-[#FBBF24]">
                 <AlertTriangle
                   aria-hidden="true"
                   className="mt-0.5 h-4 w-4 shrink-0"
@@ -192,10 +233,10 @@ export function FanControl() {
 
               <div
                 className={cn(
-                  "flex items-center justify-between rounded-lg border p-4 transition-colors",
-                  isManual && manualControl.motorOn
-                    ? "border-[#059669]/35 bg-elevated dark:border-[#34F5A3]/35"
-                    : "border-line bg-elevated"
+                  "flex items-center justify-between rounded-xl border p-4 transition-colors",
+                  isManual && !isDisconnected && manualControl.motorOn
+                    ? "border-[#2869E8]/40 dark:border-[#397BFF]/45 bg-card-secondary"
+                    : "border-line bg-card-secondary"
                 )}
               >
                 <div>
@@ -213,12 +254,16 @@ export function FanControl() {
                   <span
                     className={cn(
                       "text-xs font-semibold tabular-nums",
-                      manualControl.motorOn
-                        ? "text-[#059669] dark:text-[#34F5A3]"
+                      !isDisconnected && manualControl.motorOn
+                        ? "text-[#2869E8] dark:text-[#62B8FF]"
                         : "text-ink-muted"
                     )}
                   >
-                    {manualControl.motorOn ? "ON" : "OFF"}
+                    {isDisconnected
+                      ? "OFFLINE"
+                      : manualControl.motorOn
+                        ? "ON"
+                        : "OFF"}
                   </span>
                   <Switch
                     id="manual-motor-switch"
@@ -230,7 +275,7 @@ export function FanControl() {
                 </div>
               </div>
 
-              <div className="space-y-3 rounded-lg border border-line bg-elevated p-4">
+              <div className="space-y-3 rounded-xl border border-line bg-card-secondary p-4">
                 <div className="flex items-center justify-between gap-2">
                   <div>
                     <Label
@@ -245,9 +290,11 @@ export function FanControl() {
                   </div>
                   <div className="text-right">
                     <span className="text-2xl font-semibold text-ink tabular-nums">
-                      {manualControl.motorOn ? manualControl.pwmPercent : 0}%
+                      {isDisconnected
+                        ? "--%"
+                        : `${manualControl.motorOn ? manualControl.pwmPercent : 0}%`}
                     </span>
-                    {!manualControl.motorOn && (
+                    {!isDisconnected && !manualControl.motorOn && (
                       <p className="text-[11px] text-ink-muted">
                         Preset: {manualControl.pwmPercent}%
                       </p>

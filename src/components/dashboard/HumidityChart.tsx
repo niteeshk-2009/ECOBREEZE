@@ -1,5 +1,6 @@
 "use client";
 
+import { WifiOff } from "lucide-react";
 import { useMemo, useState } from "react";
 import {
   Area,
@@ -35,7 +36,7 @@ interface HumidityChartProps {
 }
 
 export function HumidityChart({
-  height = 280,
+  height = 300,
   defaultRange = "6h",
 }: HumidityChartProps) {
   const [range, setRange] = useState<TimeRangeOption>(defaultRange);
@@ -48,40 +49,51 @@ export function HumidityChart({
     return history.slice(-count);
   }, [history, range]);
 
-  const gridColor = isDark ? "#294536" : "#DCEBE2";
-  const axisColor = isDark ? "#B0CDBB" : "#527367";
-  const lineColor = isDark ? "#67E8F9" : "#0891B2";
+  const gridColor = isDark ? "#2A3043" : "#E1E7F0";
+  const axisColor = isDark ? "#A5AEC4" : "#69758D";
+  const lineColor = isDark ? "#62B8FF" : "#168DCB";
 
   return (
     <Card className="h-full">
-      <CardHeader className="flex flex-row items-center justify-between gap-2">
-        <div className="min-w-0">
-          <CardTitle className="text-base">Humidity Trend</CardTitle>
-          <CardDescription>
-            DHT11 relative humidity (%) over time
-          </CardDescription>
+      <CardHeader className="space-y-3">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+          <div className="min-w-0">
+            <CardTitle className="text-base">Humidity History</CardTitle>
+            <CardDescription>
+              DHT11 relative humidity (%) over time
+            </CardDescription>
+          </div>
+          <div
+            className="inline-flex shrink-0 self-start rounded-xl border border-line bg-card-secondary p-0.5 sm:self-auto"
+            role="group"
+            aria-label="Humidity chart time range"
+          >
+            {TIME_RANGES.map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                onClick={() => setRange(option.value)}
+                aria-pressed={range === option.value}
+                className={cn(
+                  "rounded-lg px-3 py-1 text-xs font-medium transition-all cursor-pointer",
+                  range === option.value
+                    ? "bg-gradient-brand text-white shadow-2xs"
+                    : "text-ink-muted hover:text-ink"
+                )}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
         </div>
-        <div
-          className="inline-flex shrink-0 rounded-lg border border-line bg-elevated p-0.5"
-          role="group"
-          aria-label="Humidity chart time range"
-        >
-          {TIME_RANGES.map((option) => (
-            <button
-              key={option.value}
-              type="button"
-              onClick={() => setRange(option.value)}
-              aria-pressed={range === option.value}
-              className={cn(
-                "rounded-md px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer",
-                range === option.value
-                  ? "bg-card text-ink shadow-2xs border border-line"
-                  : "text-ink-muted hover:bg-hover/60 hover:text-ink border border-transparent"
-              )}
-            >
-              {option.label}
-            </button>
-          ))}
+
+        <div className="flex items-center gap-2 text-xs text-ink-muted">
+          <span
+            aria-hidden="true"
+            className="inline-block w-4 border-t-2"
+            style={{ borderColor: lineColor }}
+          />
+          <span>Relative Humidity (%)</span>
         </div>
       </CardHeader>
 
@@ -89,19 +101,23 @@ export function HumidityChart({
         {dataSourceMode === "hardware" ? (
           <div
             style={{ height }}
-            className="flex flex-col items-center justify-center rounded-lg border border-dashed border-line bg-elevated/60 px-4 text-center"
+            className="flex flex-col items-center justify-center rounded-xl border border-dashed border-line bg-card-secondary/70 px-4 text-center"
           >
-            <p className="text-sm font-medium text-ink">
-              Humidity Telemetry Unavailable
+            <WifiOff
+              aria-hidden="true"
+              className="mb-2 h-5 w-5 text-ink-subtle"
+            />
+            <p className="text-sm font-semibold text-ink">
+              HARDWARE DISCONNECTED
             </p>
-            <p className="mt-1 text-xs text-ink-muted">
-              DHT11 sensor is disconnected in Hardware Mode.
+            <p className="mt-1 max-w-sm text-xs text-ink-muted">
+              Awaiting live DHT11 humidity telemetry from ESP32-S2.
             </p>
           </div>
         ) : !mounted ? (
           <div
             style={{ height }}
-            className="animate-pulse rounded-lg bg-elevated"
+            className="animate-pulse rounded-xl bg-card-secondary"
             aria-label="Loading humidity chart"
           />
         ) : (
@@ -109,19 +125,25 @@ export function HumidityChart({
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart
                 data={visibleData}
-                margin={{ top: 12, right: 14, left: 0, bottom: 6 }}
+                margin={{ top: 12, right: 14, left: 0, bottom: 8 }}
               >
                 <defs>
-                  <linearGradient id="humidityFill" x1="0" y1="0" x2="0" y2="1">
+                  <linearGradient
+                    id="humidityCyanFill"
+                    x1="0"
+                    y1="0"
+                    x2="0"
+                    y2="1"
+                  >
                     <stop
-                      offset="5%"
+                      offset="0%"
                       stopColor={lineColor}
-                      stopOpacity={isDark ? 0.22 : 0.16}
+                      stopOpacity={isDark ? 0.3 : 0.2}
                     />
                     <stop
-                      offset="95%"
+                      offset="100%"
                       stopColor={lineColor}
-                      stopOpacity={isDark ? 0.02 : 0.0}
+                      stopOpacity={0.0}
                     />
                   </linearGradient>
                 </defs>
@@ -149,14 +171,14 @@ export function HumidityChart({
                 />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: isDark ? "#1C3325" : "#FFFFFF",
-                    borderColor: isDark ? "#294536" : "#DCEBE2",
-                    borderRadius: "0.5rem",
-                    color: isDark ? "#F0FFF7" : "#102A23",
+                    backgroundColor: isDark ? "#252C40" : "#FFFFFF",
+                    borderColor: isDark ? "#2A3043" : "#E1E7F0",
+                    borderRadius: "0.75rem",
+                    color: isDark ? "#F7F9FF" : "#141B2D",
                     fontSize: "12px",
                     boxShadow: isDark
-                      ? "0 8px 24px rgba(0, 0, 0, 0.45)"
-                      : "0 4px 12px rgba(16, 42, 35, 0.08)",
+                      ? "0 10px 28px rgba(0, 0, 0, 0.45)"
+                      : "0 4px 16px rgba(20, 27, 45, 0.08)",
                   }}
                   formatter={(value) => [
                     `${Number(value).toFixed(1)} %`,
@@ -169,7 +191,7 @@ export function HumidityChart({
                   dataKey="humidityPercent"
                   stroke={lineColor}
                   strokeWidth={2.2}
-                  fill="url(#humidityFill)"
+                  fill="url(#humidityCyanFill)"
                   dot={false}
                   isAnimationActive={false}
                 />

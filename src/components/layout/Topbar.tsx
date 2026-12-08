@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useSimulation } from "@/hooks/useSimulation";
 import { useTheme } from "@/hooks/useTheme";
+import { cn } from "@/lib/utils";
 
 interface TopbarProps {
   onOpenMobileSidebar: () => void;
@@ -25,7 +26,7 @@ export function Topbar({
 
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-topbar/95 backdrop-blur-xs">
-      <div className="flex h-14 items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+      <div className="flex h-15 items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
         <div className="flex min-w-0 items-center gap-2.5">
           {/* Mobile menu trigger */}
           <Button
@@ -66,40 +67,57 @@ export function Topbar({
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          {dataSourceMode === "demo" && (
+        {/* Right: Hardware connection status + Prominent Light/Dark toggle */}
+        <div className="flex items-center gap-2.5">
+          {dataSourceMode === "demo" ? (
             <Badge variant="info" className="font-semibold tracking-wide">
-              DEMO
+              DEMO — Simulated
+            </Badge>
+          ) : (
+            <Badge variant="inactive">
+              <WifiOff aria-hidden="true" className="h-3 w-3" />
+              <span className="hidden xs:inline sm:inline">
+                Hardware: Disconnected
+              </span>
             </Badge>
           )}
 
-          <Badge variant="inactive" className="hidden sm:inline-flex">
-            <WifiOff aria-hidden="true" className="h-3 w-3" />
-            <span>Hardware: Disconnected</span>
-          </Badge>
-
-          <Button
-            variant="outline"
-            size="icon"
+          <button
+            type="button"
             onClick={toggleTheme}
             aria-label={
               mounted
                 ? isDark
-                  ? "Switch to light theme"
-                  : "Switch to dark theme"
+                  ? "Switch to light mode"
+                  : "Switch to dark mode"
                 : "Toggle color theme"
             }
+            className="inline-flex h-9 items-center gap-2 rounded-xl border border-line bg-card-secondary px-3 text-xs font-medium text-ink transition-all hover:border-accent/50 hover:bg-elevated cursor-pointer"
           >
-            {mounted ? (
-              isDark ? (
-                <Sun aria-hidden="true" className="h-4 w-4 text-[#FBBF24]" />
-              ) : (
-                <Moon aria-hidden="true" className="h-4 w-4 text-[#102A23]" />
-              )
-            ) : (
-              <Moon aria-hidden="true" className="h-4 w-4 text-[#102A23]" />
-            )}
-          </Button>
+            <span className="relative flex h-4 w-4 items-center justify-center">
+              <Sun
+                aria-hidden="true"
+                className={cn(
+                  "h-4 w-4 text-[#FBBF24] transition-all duration-200",
+                  mounted && isDark
+                    ? "scale-100 rotate-0 opacity-100"
+                    : "scale-0 -rotate-90 opacity-0 absolute"
+                )}
+              />
+              <Moon
+                aria-hidden="true"
+                className={cn(
+                  "h-4 w-4 text-[#2869E8] transition-all duration-200",
+                  !mounted || !isDark
+                    ? "scale-100 rotate-0 opacity-100"
+                    : "scale-0 rotate-90 opacity-0 absolute"
+                )}
+              />
+            </span>
+            <span className="hidden sm:inline">
+              {mounted ? (isDark ? "Dark" : "Light") : "Theme"}
+            </span>
+          </button>
         </div>
       </div>
     </header>

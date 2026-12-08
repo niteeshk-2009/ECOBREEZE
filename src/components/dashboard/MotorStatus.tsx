@@ -56,7 +56,7 @@ export function MotorStatus({ showControlLink = true }: MotorStatusProps) {
             isDisconnected
               ? "inactive"
               : motorActive
-                ? "normal"
+                ? "brand"
                 : "inactive"
           }
         >
@@ -67,17 +67,17 @@ export function MotorStatus({ showControlLink = true }: MotorStatusProps) {
       <CardContent className="flex flex-1 flex-col justify-between gap-4">
         <div
           className={cn(
-            "flex items-center gap-3.5 rounded-lg border p-3.5 transition-colors",
+            "flex items-center gap-3.5 rounded-xl border p-3.5 transition-colors",
             motorActive
-              ? "border-[#059669]/30 bg-elevated dark:border-[#34F5A3]/30"
-              : "border-line bg-elevated"
+              ? "border-[#397BFF]/40 bg-card-secondary"
+              : "border-line bg-card-secondary"
           )}
         >
           <div
             className={cn(
-              "flex h-12 w-12 shrink-0 items-center justify-center rounded-full border transition-colors",
+              "flex h-12 w-12 shrink-0 items-center justify-center rounded-full border transition-all",
               motorActive
-                ? "border-[#059669]/35 bg-[#059669]/12 text-[#059669] dark:border-[#34F5A3]/45 dark:bg-[#34F5A3]/14 dark:text-[#34F5A3]"
+                ? "border-transparent bg-gradient-brand text-white shadow-[0_4px_16px_rgba(36,91,255,0.35)]"
                 : "border-line bg-card text-ink-muted"
             )}
             aria-hidden="true"
@@ -102,7 +102,7 @@ export function MotorStatus({ showControlLink = true }: MotorStatusProps) {
               </span>
             </div>
             <div
-              className="h-1.5 w-full overflow-hidden rounded-full bg-[#DCEBE2] dark:bg-[#080F0C]"
+              className="h-2 w-full overflow-hidden rounded-full bg-[#E1E7F0] dark:bg-[#11131B]"
               role="progressbar"
               aria-label="Commanded motor PWM output percentage"
               aria-valuemin={0}
@@ -112,9 +112,7 @@ export function MotorStatus({ showControlLink = true }: MotorStatusProps) {
               <div
                 className={cn(
                   "h-full rounded-full transition-[width] duration-300",
-                  motorActive
-                    ? "bg-[#059669] dark:bg-[#34F5A3]"
-                    : "bg-ink-muted/35"
+                  motorActive ? "bg-gradient-brand" : "bg-ink-subtle/40"
                 )}
                 style={{ width: `${pwm}%` }}
               />
@@ -125,7 +123,7 @@ export function MotorStatus({ showControlLink = true }: MotorStatusProps) {
           </div>
         </div>
 
-        <dl className="divide-y divide-line rounded-lg border border-line bg-elevated/60 dark:bg-elevated/40 text-xs">
+        <dl className="divide-y divide-line rounded-xl border border-line bg-card-secondary/70 text-xs">
           <div className="flex items-center justify-between px-3.5 py-2.5">
             <dt className="text-ink-muted">Operating Mode</dt>
             <dd className="font-semibold text-ink">

@@ -57,8 +57,8 @@ export function SystemSettingsView() {
           Settings
         </h1>
         <p className="mt-1 text-sm text-ink-muted">
-          Threshold configuration, operating defaults, demo simulation controls,
-          and appearance.
+          Threshold configuration, operating defaults, optional Demo Mode, and
+          appearance.
         </p>
       </div>
 
@@ -102,10 +102,10 @@ export function SystemSettingsView() {
                     aria-checked={config.defaultOperatingMode === mode}
                     onClick={() => setDefaultOperatingMode(mode)}
                     className={cn(
-                      "rounded-lg border px-3 py-2.5 text-xs font-semibold transition-colors cursor-pointer",
+                      "rounded-xl border px-3 py-2.5 text-xs font-semibold transition-all cursor-pointer",
                       config.defaultOperatingMode === mode
-                        ? "border-accent bg-elevated text-ink"
-                        : "border-line bg-card text-ink-muted hover:bg-hover hover:text-ink"
+                        ? "border-transparent bg-gradient-brand text-white shadow-[0_2px_10px_rgba(36,91,255,0.24)]"
+                        : "border-line bg-card-secondary/70 text-ink-muted hover:bg-card-secondary hover:text-ink"
                     )}
                   >
                     {mode}
@@ -114,7 +114,7 @@ export function SystemSettingsView() {
               </div>
             </div>
 
-            <div className="flex items-center justify-between rounded-lg border border-line bg-elevated/60 dark:bg-elevated/50 px-4 py-3">
+            <div className="flex items-center justify-between rounded-xl border border-line bg-card-secondary/70 px-4 py-3">
               <div>
                 <p className="text-xs font-semibold text-ink">
                   Temperature Display Unit
@@ -128,34 +128,34 @@ export function SystemSettingsView() {
           </CardContent>
         </Card>
 
-        {/* 3. Demo Simulation */}
+        {/* 3. Optional Demo Mode */}
         <Card>
           <CardHeader className="flex flex-row items-start justify-between gap-2">
             <div>
-              <CardTitle className="text-base">Demo Simulation</CardTitle>
+              <CardTitle className="text-base">Demo Mode (Optional)</CardTitle>
               <CardDescription>
-                Manage frontend telemetry simulation state
+                Hardware Mode is primary; enable Demo Mode to simulate telemetry
               </CardDescription>
             </div>
             <Badge
               variant={
                 dataSourceMode === "demo"
                   ? isRunning
-                    ? "normal"
+                    ? "info"
                     : "warning"
                   : "inactive"
               }
             >
               {dataSourceMode === "demo"
                 ? isRunning
-                  ? "Running"
-                  : "Paused"
-                : "Disconnected"}
+                  ? "Demo Running"
+                  : "Demo Paused"
+                : "Hardware Mode"}
             </Badge>
           </CardHeader>
 
           <CardContent className="space-y-4">
-            <div className="flex items-center justify-between gap-3 rounded-lg border border-line bg-elevated/60 dark:bg-elevated/50 px-4 py-3">
+            <div className="flex items-center justify-between gap-3 rounded-xl border border-line bg-card-secondary/70 px-4 py-3">
               <div>
                 <Label
                   htmlFor="demo-sim-toggle"
@@ -164,14 +164,14 @@ export function SystemSettingsView() {
                   Enable Demo Simulation
                 </Label>
                 <p className="text-[11px] text-ink-muted">
-                  Turn off to preview the hardware disconnected state
+                  Simulated readings only — never mixed with hardware telemetry
                 </p>
               </div>
               <Switch
                 id="demo-sim-toggle"
                 checked={config.demoSimulationEnabled}
                 onCheckedChange={setDemoSimulationEnabled}
-                aria-label="Toggle demo simulation mode"
+                aria-label="Enable optional demo simulation mode"
               />
             </div>
 
@@ -183,7 +183,7 @@ export function SystemSettingsView() {
                 onClick={pauseSimulation}
               >
                 <Pause aria-hidden="true" className="h-3.5 w-3.5" />
-                <span>Pause Simulation</span>
+                <span>Pause</span>
               </Button>
               <Button
                 variant="secondary"
@@ -192,7 +192,7 @@ export function SystemSettingsView() {
                 onClick={resumeSimulation}
               >
                 <Play aria-hidden="true" className="h-3.5 w-3.5" />
-                <span>Resume Simulation</span>
+                <span>Resume</span>
               </Button>
               <Button
                 variant="outline"
@@ -201,7 +201,7 @@ export function SystemSettingsView() {
                 onClick={resetSimulation}
               >
                 <RotateCcw aria-hidden="true" className="h-3.5 w-3.5" />
-                <span>Reset Simulation</span>
+                <span>Reset</span>
               </Button>
             </div>
           </CardContent>
@@ -212,14 +212,11 @@ export function SystemSettingsView() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
-            <Monitor
-              aria-hidden="true"
-              className="h-4 w-4 text-accent-secondary"
-            />
+            <Monitor aria-hidden="true" className="h-4 w-4 text-cyan-hl" />
             <span>Appearance</span>
           </CardTitle>
           <CardDescription>
-            Choose light mode, dark mode, or follow your system preference
+            Choose dark mode, light mode, or follow your system preference
           </CardDescription>
         </CardHeader>
 
@@ -240,10 +237,10 @@ export function SystemSettingsView() {
                   aria-checked={active}
                   onClick={() => setTheme(option.value)}
                   className={cn(
-                    "flex items-center justify-center gap-2 rounded-lg border px-3 py-2.5 text-xs font-medium transition-colors cursor-pointer",
+                    "flex items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-medium transition-all cursor-pointer",
                     active
-                      ? "border-accent bg-elevated text-ink"
-                      : "border-line bg-card text-ink-muted hover:bg-hover hover:text-ink"
+                      ? "border-transparent bg-gradient-brand text-white shadow-[0_2px_10px_rgba(36,91,255,0.24)]"
+                      : "border-line bg-card-secondary/70 text-ink-muted hover:bg-card-secondary hover:text-ink"
                   )}
                 >
                   <Icon aria-hidden="true" className="h-4 w-4" />

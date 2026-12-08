@@ -2,9 +2,9 @@
 
 **ECOBREEZE** is a smart temperature-controlled automatic fan monitoring and control dashboard built with Next.js, TypeScript, Tailwind CSS, Recharts, Framer Motion, and `next-themes`.
 
-> **Current Development Status: Frontend Demo (`DEMO`)**
+> **Hardware-First Operation**
 >
-> Physical ESP32-S2 hardware is not connected yet. Telemetry, temperature/humidity trends, threshold hysteresis transitions, and commanded PWM outputs run through a deterministic frontend simulation layer.
+> The dashboard starts in **Hardware Mode (`HARDWARE DISCONNECTED`)** awaiting physical ESP32-S2 telemetry without fabricating readings. An optional **Demo Mode** can be explicitly enabled in **Settings** to preview temperature/humidity charts, hysteresis regulation, and manual PWM commands.
 
 ---
 
@@ -33,7 +33,7 @@ The dashboard is strictly scoped to the verified project hardware:
 - **Icons:** Lucide React + custom ECOBREEZE SVG mark
 - **Charts:** Recharts
 - **Animations:** Framer Motion + reduced-motion-safe CSS transitions
-- **Theme Management:** `next-themes` (Emerald/Cyan Light Mode & AMOLED Green-Black Dark Mode)
+- **Theme Management:** `next-themes` (Midnight-Blue Dark Mode & Crisp Light Mode)
 - **Deployment Target:** Vercel
 - **Version Control:** GitHub
 
@@ -41,10 +41,10 @@ The dashboard is strictly scoped to the verified project hardware:
 
 ## Features
 
-- **Overview (`/`):** ECOBREEZE system status summary (`AUTO`/`MANUAL`, hardware status, motor ON/OFF, system condition), 3 balanced sensor cards (Temperature, Humidity, Motor Status), `1h`/`6h`/`24h` temperature history chart with activation/deactivation reference lines, compact fan operation summary, and recent system events.
-- **Temperature (`/temperature`):** Live DHT11 temperature & humidity readings, `NORMAL / WARNING / HIGH` classification, accessible hysteresis threshold configuration, and side-by-side temperature and humidity trend charts.
-- **Fan Control (`/fan-control`):** Clearly separated **AUTO** (temperature hysteresis regulation) and **MANUAL** (ON/OFF switch and `0%–100%` commanded PWM override) controls with live motor summary.
-- **Settings (`/settings`):** Temperature threshold configuration with validation, default operating mode & Celsius display preferences, Demo Simulation controls (enable/disable, Pause, Resume, Reset), and Light/Dark/System theme selection.
+- **Overview (`/`):** Hardware connection panel & system status summary (`AUTO`/`MANUAL`, hardware connection, fan status, system condition), 3 metric cards (Temperature, Humidity, Motor Status), side-by-side `1h`/`6h`/`24h` Temperature and Humidity history charts with non-overlapping threshold legend, Fan Operation summary, and Recent System Events.
+- **Temperature (`/temperature`):** Live DHT11 temperature & humidity readings, `NORMAL / WARNING / HIGH` classification, hysteresis threshold configuration, and side-by-side temperature and humidity trend charts.
+- **Fan Control (`/fan-control`):** Clearly separated **AUTO** (temperature hysteresis regulation) and **MANUAL** (ON/OFF switch and `0%–100%` commanded PWM override) controls with live motor summary. Controls remain disabled while hardware is disconnected.
+- **Settings (`/settings`):** Temperature threshold configuration with validation, default operating mode & Celsius display preferences, optional **Demo Mode** toggle (Pause, Resume, Reset), and Dark/Light/System theme selection.
 
 ---
 
@@ -94,5 +94,5 @@ git push -u origin main
 The frontend isolates telemetry contracts (`src/types/sensor.ts`, `src/types/system.ts`), hysteresis control logic (`src/lib/control-logic.ts`), simulation (`src/lib/simulation.ts`), and the data provider interface (`TelemetryProvider` in `src/lib/hardware-provider.ts`):
 
 1. **Firmware Telemetry Schema:** Implement ESP32-S2 firmware reporting DHT11 readings and L298N commanded PWM state matching `TelemetryReading`.
-2. **Transport Layer:** Replace `Esp32HardwareProviderStub` with an authenticated HTTP/WebSocket transport once hardware is online.
+2. **Transport Layer:** Replace `Esp32HardwareProviderStub` with an authenticated telemetry transport once hardware wiring and electrical validation are finalized.
 3. **Bench Calibration:** Verify motor start duty cycles and threshold hysteresis margins with the multimeter prior to connecting live loads.

@@ -21,7 +21,7 @@ export const metadata: Metadata = {
     template: "%s | ECOBREEZE",
   },
   description:
-    "ECOBREEZE — Smart Temperature-Controlled Cooling System monitoring and fan control dashboard.",
+    "ECOBREEZE — Smart Temperature-Controlled Cooling System monitoring and control platform.",
   other: {
     "color-scheme": "light dark",
   },
@@ -47,7 +47,7 @@ export default function RootLayout({
       <body className="min-h-full bg-main text-ink">
         <ThemeProvider
           attribute="class"
-          defaultTheme="light"
+          defaultTheme="dark"
           enableSystem
           disableTransitionOnChange={false}
         >

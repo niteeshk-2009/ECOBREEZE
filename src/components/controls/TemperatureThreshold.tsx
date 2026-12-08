@@ -28,7 +28,10 @@ export function TemperatureThreshold({
   title = "Temperature Thresholds & Hysteresis",
   description = "Configure automatic fan activation and deactivation temperatures (°C)",
 }: TemperatureThresholdProps) {
-  const { thresholds, applyThresholds, resetThresholds } = useSimulation();
+  const { thresholds, applyThresholds, resetThresholds, dataSourceMode } =
+    useSimulation();
+
+  const isDisconnected = dataSourceMode === "hardware";
 
   const activationId = useId();
   const deactivationId = useId();
@@ -48,6 +51,7 @@ export function TemperatureThreshold({
 
   const handleApply = (e: React.FormEvent) => {
     e.preventDefault();
+    if (isDisconnected) return;
     setSavedNotice(false);
 
     const parsedActivation = Number.parseFloat(activationInput);
@@ -78,6 +82,7 @@ export function TemperatureThreshold({
   };
 
   const handleReset = () => {
+    if (isDisconnected) return;
     setErrorMessage(null);
     setSavedNotice(false);
     resetThresholds();
@@ -104,6 +109,7 @@ export function TemperatureThreshold({
                 step="0.5"
                 min={MIN_THRESHOLD_C}
                 max={MAX_THRESHOLD_C}
+                disabled={isDisconnected}
                 value={activationInput}
                 onChange={(e) => {
                   setDraftActivation(e.target.value);
@@ -127,6 +133,7 @@ export function TemperatureThreshold({
                 step="0.5"
                 min={MIN_THRESHOLD_C}
                 max={MAX_THRESHOLD_C}
+                disabled={isDisconnected}
                 value={deactivationInput}
                 onChange={(e) => {
                   setDraftDeactivation(e.target.value);
@@ -145,7 +152,7 @@ export function TemperatureThreshold({
             <div
               id={errorId}
               role="alert"
-              className="flex items-start gap-2 rounded-lg border border-[#DC2626]/30 bg-[#DC2626]/10 px-3 py-2 text-xs text-[#DC2626] dark:border-[#FB7185]/30 dark:bg-[#FB7185]/10 dark:text-[#FB7185]"
+              className="flex items-start gap-2 rounded-xl border border-[#DC2626]/30 bg-[#DC2626]/10 px-3 py-2 text-xs text-[#DC2626] dark:border-[#F43F5E]/35 dark:bg-[#F43F5E]/15 dark:text-[#FB7185]"
             >
               <AlertCircle
                 aria-hidden="true"
@@ -155,7 +162,7 @@ export function TemperatureThreshold({
             </div>
           )}
 
-          <div className="rounded-lg border border-line bg-elevated/60 dark:bg-elevated/50 px-3.5 py-2.5 text-xs text-ink-muted">
+          <div className="rounded-xl border border-line bg-card-secondary/70 px-3.5 py-2.5 text-xs text-ink-muted">
             <span className="font-medium text-ink">Hysteresis Deadband: </span>
             Between{" "}
             <span className="font-medium text-ink tabular-nums">
@@ -169,26 +176,34 @@ export function TemperatureThreshold({
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            <Button type="submit" size="sm">
+            <Button type="submit" size="sm" disabled={isDisconnected}>
               Apply Changes
             </Button>
             <Button
               type="button"
               variant="outline"
               size="sm"
+              disabled={isDisconnected}
               onClick={handleReset}
             >
               Reset Defaults ({DEFAULT_THRESHOLDS.deactivationTempC}°C /{" "}
               {DEFAULT_THRESHOLDS.activationTempC}°C)
             </Button>
-            {savedNotice && (
-              <span
-                role="status"
-                className="inline-flex items-center gap-1 text-xs font-medium text-[#059669] dark:text-[#34F5A3]"
-              >
-                <Check aria-hidden="true" className="h-3.5 w-3.5" />
-                Applied to simulation
+            {isDisconnected ? (
+              <span className="text-xs text-ink-muted">
+                Connect ESP32-S2 or enable Demo Mode in Settings to modify
+                thresholds.
               </span>
+            ) : (
+              savedNotice && (
+                <span
+                  role="status"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-[#2869E8] dark:text-[#62B8FF]"
+                >
+                  <Check aria-hidden="true" className="h-3.5 w-3.5" />
+                  Applied
+                </span>
+              )
             )}
           </div>
         </form>

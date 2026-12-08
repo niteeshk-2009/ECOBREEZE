@@ -86,7 +86,7 @@ const INITIAL_CONFIG: SystemConfig = {
   thresholds: DEFAULT_THRESHOLDS,
   defaultOperatingMode: "AUTO",
   temperatureUnit: "C",
-  demoSimulationEnabled: true,
+  demoSimulationEnabled: false,
 };
 
 const INITIAL_MANUAL: ManualControlState = {
@@ -113,7 +113,7 @@ export function SimulationProvider({
     )
   );
 
-  // Sync timestamps to current local time once mounted on the client
+  // Sync simulation timestamps to current local time once mounted
   useEffect(() => {
     const rafId = window.requestAnimationFrame(() => {
       setSimState(
@@ -356,9 +356,23 @@ export function SimulationProvider({
     setConfig((prev) => ({ ...prev, defaultOperatingMode: mode }));
   }, []);
 
-  const setDemoSimulationEnabled = useCallback((enabled: boolean) => {
-    setConfig((prev) => ({ ...prev, demoSimulationEnabled: enabled }));
-  }, []);
+  const setDemoSimulationEnabled = useCallback(
+    (enabled: boolean) => {
+      setConfig((prev) => ({ ...prev, demoSimulationEnabled: enabled }));
+      if (enabled) {
+        setSimState(
+          createInitialSimulationState(
+            config.thresholds,
+            operatingMode,
+            manualControl,
+            new Date()
+          )
+        );
+        setIsRunning(true);
+      }
+    },
+    [config.thresholds, manualControl, operatingMode]
+  );
 
   const toggleDht11Availability = useCallback(() => {
     const nowIso = new Date().toISOString();

@@ -4,16 +4,23 @@ import {
   ArrowDownRight,
   ArrowRight,
   ArrowUpRight,
+  Cpu,
   Fan,
+  Settings,
   Thermometer,
   Waves,
+  WifiOff,
 } from "lucide-react";
+import Link from "next/link";
 import { EcoBreezeLogo } from "@/components/brand/EcoBreezeLogo";
 import { EventLog } from "@/components/dashboard/EventLog";
+import { HumidityChart } from "@/components/dashboard/HumidityChart";
 import { MotorStatus } from "@/components/dashboard/MotorStatus";
 import { SensorCard } from "@/components/dashboard/SensorCard";
 import { TemperatureChart } from "@/components/dashboard/TemperatureChart";
 import { Badge, type BadgeProps } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 import { useSimulation } from "@/hooks/useSimulation";
 import { cn } from "@/lib/utils";
 
@@ -24,7 +31,7 @@ const CONDITION_META: Record<
   normal: {
     label: "NORMAL",
     variant: "normal",
-    dotClass: "bg-[#059669] dark:bg-[#34F5A3]",
+    dotClass: "bg-[#2869E8] dark:bg-[#397BFF]",
   },
   warning: {
     label: "WARNING",
@@ -39,7 +46,7 @@ const CONDITION_META: Record<
   disconnected: {
     label: "DISCONNECTED",
     variant: "inactive",
-    dotClass: "bg-ink-muted",
+    dotClass: "bg-ink-subtle",
   },
 };
 
@@ -66,6 +73,7 @@ export function SystemOverview() {
     systemCondition,
   } = useSimulation();
 
+  const isHardwareDisconnected = dataSourceMode === "hardware";
   const conditionInfo = CONDITION_META[systemCondition];
 
   const tempBadgeVariant: BadgeProps["variant"] =
@@ -94,7 +102,7 @@ export function SystemOverview() {
 
   return (
     <div className="space-y-6">
-      {/* A. ECOBREEZE Page Heading */}
+      {/* Page Heading */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <div className="flex items-center gap-2">
@@ -110,69 +118,118 @@ export function SystemOverview() {
             Smart Temperature-Controlled Cooling System.
           </p>
         </div>
-        {dataSourceMode === "demo" && (
+
+        {dataSourceMode === "demo" ? (
           <Badge variant="info" className="self-start sm:self-auto">
-            Demo Mode — Simulated Data
+            DEMO MODE — Simulated Telemetry
+          </Badge>
+        ) : (
+          <Badge variant="inactive" className="self-start sm:self-auto">
+            <WifiOff aria-hidden="true" className="h-3 w-3" />
+            <span>HARDWARE DISCONNECTED</span>
           </Badge>
         )}
       </div>
 
-      {/* B. Compact System Status Bar */}
+      {/* Hardware Connection Panel when Disconnected */}
+      {isHardwareDisconnected && (
+        <section aria-label="Hardware connection status">
+          <div className="rounded-2xl border border-[#2869E8]/25 dark:border-[#397BFF]/30 bg-gradient-brand p-[1px] shadow-[0_6px_24px_rgba(36,91,255,0.16)]">
+            <div className="flex flex-col justify-between gap-4 rounded-[15px] bg-card px-5 py-4 sm:flex-row sm:items-center">
+              <div className="flex items-start gap-3.5">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-brand text-white shadow-[0_4px_14px_rgba(36,91,255,0.28)]">
+                  <Cpu aria-hidden="true" className="h-5 w-5" />
+                </div>
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h2 className="text-sm font-semibold text-ink">
+                      HARDWARE DISCONNECTED
+                    </h2>
+                    <Badge variant="inactive">ESP32-S2 Offline</Badge>
+                  </div>
+                  <p className="mt-1 text-xs text-ink-muted">
+                    No physical ESP32-S2 controller is currently attached. Live
+                    DHT11 readings and fan commands are suspended until hardware
+                    connects, or you can explicitly enable optional Demo Mode in
+                    Settings.
+                  </p>
+                </div>
+              </div>
+
+              <Button
+                asChild
+                variant="secondary"
+                size="sm"
+                className="shrink-0 self-start sm:self-center"
+              >
+                <Link href="/settings">
+                  <Settings aria-hidden="true" className="h-3.5 w-3.5" />
+                  <span>Open Settings</span>
+                </Link>
+              </Button>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* A. System Status Strip */}
       <section aria-label="System status">
-        <div className="grid grid-cols-2 divide-y divide-line rounded-xl border border-line bg-card sm:grid-cols-4 sm:divide-x sm:divide-y-0">
-          <div className="flex items-center justify-between gap-2 px-4 py-3">
-            <span className="text-xs text-ink-muted">Operating Mode</span>
-            <Badge variant={operatingMode === "AUTO" ? "info" : "warning"}>
-              {operatingMode}
-            </Badge>
-          </div>
+        <Card>
+          <CardContent className="grid grid-cols-2 divide-y divide-line p-0 sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+            <div className="flex items-center justify-between gap-2 px-4 py-3.5">
+              <span className="text-xs text-ink-muted">Operating Mode</span>
+              <Badge variant={operatingMode === "AUTO" ? "info" : "warning"}>
+                {operatingMode}
+              </Badge>
+            </div>
 
-          <div className="flex items-center justify-between gap-2 px-4 py-3">
-            <span className="text-xs text-ink-muted">Hardware</span>
-            <span className="text-xs font-semibold text-ink">
-              {dataSourceMode === "demo" ? "Simulated" : "Disconnected"}
-            </span>
-          </div>
+            <div className="flex items-center justify-between gap-2 px-4 py-3.5">
+              <span className="text-xs text-ink-muted">Hardware</span>
+              <span className="text-xs font-semibold text-ink">
+                {dataSourceMode === "demo" ? "Simulated" : "Disconnected"}
+              </span>
+            </div>
 
-          <div className="flex items-center justify-between gap-2 px-4 py-3">
-            <span className="text-xs text-ink-muted">Motor Status</span>
-            <Badge
-              variant={
-                dataSourceMode === "hardware"
-                  ? "inactive"
+            <div className="flex items-center justify-between gap-2 px-4 py-3.5">
+              <span className="text-xs text-ink-muted">Fan Status</span>
+              <Badge
+                variant={
+                  isHardwareDisconnected
+                    ? "inactive"
+                    : telemetry.motorOn
+                      ? "brand"
+                      : "inactive"
+                }
+              >
+                {isHardwareDisconnected
+                  ? "OFFLINE"
                   : telemetry.motorOn
-                    ? "normal"
-                    : "inactive"
-              }
-            >
-              {dataSourceMode === "hardware"
-                ? "OFFLINE"
-                : telemetry.motorOn
-                  ? "ON"
-                  : "OFF"}
-            </Badge>
-          </div>
+                    ? "ON"
+                    : "OFF"}
+              </Badge>
+            </div>
 
-          <div className="flex items-center justify-between gap-2 px-4 py-3">
-            <span className="text-xs text-ink-muted">Condition</span>
-            <Badge variant={conditionInfo.variant}>
-              <span
-                aria-hidden="true"
-                className={cn(
-                  "h-1.5 w-1.5 rounded-full",
-                  conditionInfo.dotClass
-                )}
-              />
-              <span>{conditionInfo.label}</span>
-            </Badge>
-          </div>
-        </div>
+            <div className="flex items-center justify-between gap-2 px-4 py-3.5">
+              <span className="text-xs text-ink-muted">Condition</span>
+              <Badge variant={conditionInfo.variant}>
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "h-1.5 w-1.5 rounded-full",
+                    conditionInfo.dotClass
+                  )}
+                />
+                <span>{conditionInfo.label}</span>
+              </Badge>
+            </div>
+          </CardContent>
+        </Card>
       </section>
 
-      {/* C. Three Balanced Sensor Cards */}
+      {/* B. Three Main Metric Cards */}
       <section aria-label="Sensor readings">
         <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-          {/* Card 1 — Temperature (Emerald accent) */}
+          {/* Card 1 — Temperature */}
           <SensorCard
             title="Temperature"
             hardwareLabel="DHT11 Sensor"
@@ -190,7 +247,9 @@ export function SystemOverview() {
                 ? "critical"
                 : temperatureStatus === "WARNING"
                   ? "amber"
-                  : "emerald"
+                  : temperatureStatus === "UNAVAILABLE"
+                    ? "neutral"
+                    : "blue"
             }
             footerLeft={
               <span>
@@ -205,12 +264,12 @@ export function SystemOverview() {
                 <TempTrendIcon aria-hidden="true" className="h-3.5 w-3.5" />
                 {telemetry.temperatureC !== null
                   ? tempTrendMeta.label
-                  : "Unavailable"}
+                  : "Disconnected"}
               </span>
             }
           />
 
-          {/* Card 2 — Humidity (Cyan accent) */}
+          {/* Card 2 — Humidity */}
           <SensorCard
             title="Humidity"
             hardwareLabel="DHT11 Sensor"
@@ -223,45 +282,53 @@ export function SystemOverview() {
             statusLabel={humidityStatus}
             statusVariant={humidityBadgeVariant}
             icon={Waves}
-            accentTone="cyan"
+            accentTone={
+              humidityStatus === "UNAVAILABLE" ? "neutral" : "cyan"
+            }
             footerLeft={<span>Relative humidity</span>}
             footerRight={
               <span className="inline-flex items-center gap-1">
                 <HumidityTrendIcon aria-hidden="true" className="h-3.5 w-3.5" />
                 {telemetry.humidityPercent !== null
                   ? humidityTrendMeta.label
-                  : "Unavailable"}
+                  : "Disconnected"}
               </span>
             }
           />
 
-          {/* Card 3 — Motor Status (Emerald active state) */}
+          {/* Card 3 — Motor Status */}
           <SensorCard
             title="Motor Status"
             hardwareLabel="12V DC Gear Motor · L298N"
             value={
-              dataSourceMode === "hardware"
+              isHardwareDisconnected
                 ? "OFFLINE"
                 : telemetry.motorOn
                   ? "ON"
                   : "OFF"
             }
-            statusLabel={operatingMode}
-            statusVariant={operatingMode === "AUTO" ? "info" : "warning"}
+            statusLabel={isHardwareDisconnected ? "DISCONNECTED" : operatingMode}
+            statusVariant={
+              isHardwareDisconnected
+                ? "inactive"
+                : operatingMode === "AUTO"
+                  ? "info"
+                  : "warning"
+            }
             icon={Fan}
             accentTone={
-              dataSourceMode === "hardware"
+              isHardwareDisconnected
                 ? "neutral"
                 : telemetry.motorOn
-                  ? "emerald"
+                  ? "blue"
                   : "neutral"
             }
-            activeGlow={dataSourceMode === "demo" && telemetry.motorOn}
+            activeGlow={!isHardwareDisconnected && telemetry.motorOn}
             footerLeft={<span>Commanded PWM (no RPM)</span>}
             footerRight={
               <strong className="font-semibold text-ink tabular-nums">
-                {dataSourceMode === "hardware"
-                  ? "0%"
+                {isHardwareDisconnected
+                  ? "--%"
                   : `${telemetry.commandedPwmPercent}%`}
               </strong>
             }
@@ -269,22 +336,26 @@ export function SystemOverview() {
         </div>
       </section>
 
-      {/* D & E. Temperature History Centrepiece + Fan Operation Panel */}
+      {/* C & D. Temperature History + Humidity History Charts */}
       <section
-        aria-label="Temperature history and fan operation"
+        aria-label="Temperature and humidity history charts"
+        className="grid grid-cols-1 gap-5 lg:grid-cols-2"
+      >
+        <TemperatureChart height={290} />
+        <HumidityChart height={290} />
+      </section>
+
+      {/* E & F. Fan Operation Summary + Recent System Events */}
+      <section
+        aria-label="Fan operation summary and recent system events"
         className="grid grid-cols-1 gap-5 lg:grid-cols-3"
       >
-        <div className="lg:col-span-2">
-          <TemperatureChart height={330} />
-        </div>
         <div className="lg:col-span-1">
           <MotorStatus />
         </div>
-      </section>
-
-      {/* F. Recent Events */}
-      <section aria-label="Recent system events">
-        <EventLog maxItems={6} />
+        <div className="lg:col-span-2">
+          <EventLog maxItems={6} />
+        </div>
       </section>
     </div>
   );

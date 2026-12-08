@@ -1,5 +1,6 @@
 "use client";
 
+import { WifiOff } from "lucide-react";
 import { useMemo, useState } from "react";
 import {
   Area,
@@ -37,7 +38,7 @@ interface TemperatureChartProps {
 }
 
 export function TemperatureChart({
-  height = 330,
+  height = 300,
   title = "Temperature History",
   description = "DHT11 ambient temperature (°C) against fan control thresholds",
 }: TemperatureChartProps) {
@@ -51,12 +52,13 @@ export function TemperatureChart({
     return history.slice(-count);
   }, [history, range]);
 
-  const gridColor = isDark ? "#294536" : "#DCEBE2";
-  const axisColor = isDark ? "#B0CDBB" : "#527367";
-  const lineColor = isDark ? "#34F5A3" : "#059669";
-  const fillStopTop = isDark ? "#A7F3D0" : "#059669";
+  const gridColor = isDark ? "#2A3043" : "#E1E7F0";
+  const axisColor = isDark ? "#A5AEC4" : "#69758D";
+  const lineColor = isDark ? "#397BFF" : "#2869E8";
+  const gradTop = isDark ? "#245BFF" : "#2869E8";
+  const gradMid = isDark ? "#6948FF" : "#537FFF";
   const activationColor = isDark ? "#FBBF24" : "#D97706";
-  const deactivationColor = isDark ? "#67E8F9" : "#0891B2";
+  const deactivationColor = isDark ? "#62B8FF" : "#168DCB";
 
   return (
     <Card className="h-full">
@@ -67,7 +69,7 @@ export function TemperatureChart({
             <CardDescription>{description}</CardDescription>
           </div>
           <div
-            className="inline-flex self-start rounded-lg border border-line bg-elevated p-0.5 sm:self-auto"
+            className="inline-flex self-start rounded-xl border border-line bg-card-secondary p-0.5 sm:self-auto"
             role="group"
             aria-label="Temperature chart time range"
           >
@@ -78,10 +80,10 @@ export function TemperatureChart({
                 onClick={() => setRange(option.value)}
                 aria-pressed={range === option.value}
                 className={cn(
-                  "rounded-md px-3 py-1 text-xs font-medium transition-colors cursor-pointer",
+                  "rounded-lg px-3 py-1 text-xs font-medium transition-all cursor-pointer",
                   range === option.value
-                    ? "bg-card text-ink shadow-2xs border border-line"
-                    : "text-ink-muted hover:bg-hover/60 hover:text-ink border border-transparent"
+                    ? "bg-gradient-brand text-white shadow-2xs"
+                    : "text-ink-muted hover:text-ink"
                 )}
               >
                 {option.label}
@@ -90,7 +92,7 @@ export function TemperatureChart({
           </div>
         </div>
 
-        {/* Dynamic Threshold Legend — prevents overlapping labels on the graph */}
+        {/* Non-overlapping Dynamic Threshold Legend */}
         <div
           className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs"
           aria-label="Temperature threshold legend"
@@ -129,21 +131,24 @@ export function TemperatureChart({
         {dataSourceMode === "hardware" ? (
           <div
             style={{ height }}
-            className="flex flex-col items-center justify-center rounded-lg border border-dashed border-line bg-elevated/60 px-4 text-center"
+            className="flex flex-col items-center justify-center rounded-xl border border-dashed border-line bg-card-secondary/70 px-4 text-center"
           >
-            <p className="text-sm font-medium text-ink">
-              ESP32-S2 Hardware Disconnected
+            <WifiOff
+              aria-hidden="true"
+              className="mb-2 h-5 w-5 text-ink-subtle"
+            />
+            <p className="text-sm font-semibold text-ink">
+              HARDWARE DISCONNECTED
             </p>
             <p className="mt-1 max-w-sm text-xs text-ink-muted">
-              Temperature telemetry is unavailable while Hardware Mode is
-              disconnected. Enable Demo Simulation in Settings to view simulated
-              history.
+              Awaiting live DHT11 temperature readings from ESP32-S2. You can
+              enable optional Demo Mode in Settings.
             </p>
           </div>
         ) : !mounted ? (
           <div
             style={{ height }}
-            className="animate-pulse rounded-lg bg-elevated"
+            className="animate-pulse rounded-xl bg-card-secondary"
             aria-label="Loading temperature chart"
           />
         ) : (
@@ -154,16 +159,21 @@ export function TemperatureChart({
                 margin={{ top: 12, right: 14, left: 0, bottom: 8 }}
               >
                 <defs>
-                  <linearGradient id="tempFill" x1="0" y1="0" x2="0" y2="1">
+                  <linearGradient id="tempBlueFill" x1="0" y1="0" x2="0" y2="1">
                     <stop
-                      offset="5%"
-                      stopColor={fillStopTop}
-                      stopOpacity={isDark ? 0.24 : 0.18}
+                      offset="0%"
+                      stopColor={gradTop}
+                      stopOpacity={isDark ? 0.34 : 0.22}
                     />
                     <stop
-                      offset="95%"
-                      stopColor={fillStopTop}
-                      stopOpacity={isDark ? 0.02 : 0.0}
+                      offset="55%"
+                      stopColor={gradMid}
+                      stopOpacity={isDark ? 0.14 : 0.08}
+                    />
+                    <stop
+                      offset="100%"
+                      stopColor={gradMid}
+                      stopOpacity={0.0}
                     />
                   </linearGradient>
                 </defs>
@@ -191,14 +201,14 @@ export function TemperatureChart({
                 />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: isDark ? "#1C3325" : "#FFFFFF",
-                    borderColor: isDark ? "#294536" : "#DCEBE2",
-                    borderRadius: "0.5rem",
-                    color: isDark ? "#F0FFF7" : "#102A23",
+                    backgroundColor: isDark ? "#252C40" : "#FFFFFF",
+                    borderColor: isDark ? "#2A3043" : "#E1E7F0",
+                    borderRadius: "0.75rem",
+                    color: isDark ? "#F7F9FF" : "#141B2D",
                     fontSize: "12px",
                     boxShadow: isDark
-                      ? "0 8px 24px rgba(0, 0, 0, 0.45)"
-                      : "0 4px 12px rgba(16, 42, 35, 0.08)",
+                      ? "0 10px 28px rgba(0, 0, 0, 0.45)"
+                      : "0 4px 16px rgba(20, 27, 45, 0.08)",
                   }}
                   formatter={(value) => [
                     `${Number(value).toFixed(1)} °C`,
@@ -223,7 +233,7 @@ export function TemperatureChart({
                   dataKey="temperatureC"
                   stroke={lineColor}
                   strokeWidth={2.4}
-                  fill="url(#tempFill)"
+                  fill="url(#tempBlueFill)"
                   dot={false}
                   activeDot={{ r: 4, fill: lineColor }}
                   isAnimationActive={false}
