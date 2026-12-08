@@ -9,52 +9,55 @@ import { cn } from "@/lib/utils";
 
 interface SensorCardProps {
   title: string;
-  subtitle: string;
+  hardwareLabel: string;
   value: string;
   unit?: string;
   statusLabel: string;
   statusVariant: BadgeProps["variant"];
   icon: LucideIcon;
-  meta: React.ReactNode;
-  accentTone?: "cyan" | "teal" | "amber" | "rose" | "slate";
+  footerLeft: React.ReactNode;
+  footerRight: React.ReactNode;
+  accentTone?: "teal" | "cyan" | "amber" | "critical" | "neutral";
 }
 
 const ICON_TONE_CLASSES: Record<
   NonNullable<SensorCardProps["accentTone"]>,
   string
 > = {
-  cyan: "text-cyan-600 dark:text-cyan-400 bg-cyan-500/10 border-cyan-500/20",
-  teal: "text-teal-600 dark:text-teal-400 bg-teal-500/10 border-teal-500/20",
+  teal: "text-[#0F766E] dark:text-[#2DD4BF] bg-[#0F766E]/10 dark:bg-[#2DD4BF]/10 border-[#0F766E]/20 dark:border-[#2DD4BF]/20",
+  cyan: "text-[#0891B2] dark:text-[#38BDF8] bg-[#0891B2]/10 dark:bg-[#38BDF8]/10 border-[#0891B2]/20 dark:border-[#38BDF8]/20",
   amber:
-    "text-amber-600 dark:text-amber-400 bg-amber-500/10 border-amber-500/20",
-  rose: "text-rose-600 dark:text-rose-400 bg-rose-500/10 border-rose-500/20",
-  slate:
-    "text-slate-600 dark:text-slate-400 bg-slate-500/10 border-slate-500/20",
+    "text-[#D97706] dark:text-[#FBBF24] bg-[#D97706]/10 dark:bg-[#F59E0B]/10 border-[#D97706]/25 dark:border-[#F59E0B]/25",
+  critical:
+    "text-[#DC2626] dark:text-[#F87171] bg-[#DC2626]/10 dark:bg-[#EF4444]/10 border-[#DC2626]/25 dark:border-[#EF4444]/25",
+  neutral:
+    "text-ink-muted bg-elevated border-line",
 };
 
 export function SensorCard({
   title,
-  subtitle,
+  hardwareLabel,
   value,
   unit,
   statusLabel,
   statusVariant,
   icon: Icon,
-  meta,
-  accentTone = "cyan",
+  footerLeft,
+  footerRight,
+  accentTone = "teal",
 }: SensorCardProps) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 6 }}
+      initial={{ opacity: 0, y: 4 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.22, ease: "easeOut" }}
+      transition={{ duration: 0.2, ease: "easeOut" }}
       className="h-full"
     >
-      <Card className="h-full hover:border-slate-300 dark:hover:border-slate-700">
+      <Card className="h-full">
         <CardContent className="flex h-full flex-col justify-between p-5">
           <div>
             <div className="flex items-start justify-between gap-3">
-              <div className="flex items-center gap-2.5 min-w-0">
+              <div className="flex min-w-0 items-center gap-3">
                 <div
                   className={cn(
                     "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border",
@@ -67,7 +70,9 @@ export function SensorCard({
                   <h2 className="truncate text-sm font-semibold text-ink">
                     {title}
                   </h2>
-                  <p className="truncate text-xs text-ink-muted">{subtitle}</p>
+                  <p className="truncate text-xs text-ink-muted">
+                    {hardwareLabel}
+                  </p>
                 </div>
               </div>
               <Badge variant={statusVariant} className="shrink-0">
@@ -75,8 +80,8 @@ export function SensorCard({
               </Badge>
             </div>
 
-            <div className="mt-4 flex items-baseline gap-1.5">
-              <span className="text-2xl font-semibold tracking-tight text-ink tabular-nums sm:text-3xl">
+            <div className="mt-5 flex items-baseline gap-1.5">
+              <span className="text-3xl font-semibold tracking-tight text-ink tabular-nums sm:text-[34px] leading-none">
                 {value}
               </span>
               {unit && (
@@ -87,8 +92,9 @@ export function SensorCard({
             </div>
           </div>
 
-          <div className="mt-4 border-t border-line pt-3 text-xs text-ink-muted">
-            {meta}
+          <div className="mt-5 flex items-center justify-between gap-3 border-t border-line pt-3 text-xs text-ink-muted">
+            <div className="min-w-0 truncate">{footerLeft}</div>
+            <div className="shrink-0 whitespace-nowrap">{footerRight}</div>
           </div>
         </CardContent>
       </Card>

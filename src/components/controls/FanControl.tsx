@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, Cpu, Fan, Info, Sliders } from "lucide-react";
+import { AlertTriangle, Cpu, Info, Sliders } from "lucide-react";
 import { ModeSelector } from "@/components/controls/ModeSelector";
 import { TemperatureThreshold } from "@/components/controls/TemperatureThreshold";
 import { MotorStatus } from "@/components/dashboard/MotorStatus";
@@ -26,13 +26,12 @@ export function FanControl() {
     thresholds,
     autoControlPhase,
     dataSourceMode,
-    config,
     setManualMotorOn,
     setManualPwm,
   } = useSimulation();
 
-  const isCompact = config.layoutDensity === "compact";
   const isDisconnected = dataSourceMode === "hardware";
+  const isAuto = operatingMode === "AUTO";
   const isManual = operatingMode === "MANUAL";
 
   const autoPhaseDetails: Record<
@@ -41,253 +40,230 @@ export function FanControl() {
   > = {
     cooling_active: {
       label: "Cooling Active",
-      description: `Measured temperature (${telemetry.temperatureC?.toFixed(1) ?? "--"}°C) is at or above the ${thresholds.activationTempC.toFixed(1)}°C activation threshold.`,
+      description: `Measured temperature (${telemetry.temperatureC?.toFixed(1) ?? "--"}°C) is at or above ${thresholds.activationTempC.toFixed(1)}°C.`,
     },
     hysteresis_hold: {
       label: "Hysteresis Hold",
-      description: `Temperature (${telemetry.temperatureC?.toFixed(1) ?? "--"}°C) is between ${thresholds.deactivationTempC.toFixed(1)}°C and ${thresholds.activationTempC.toFixed(1)}°C; motor stays ON until deactivation threshold.`,
+      description: `Temperature (${telemetry.temperatureC?.toFixed(1) ?? "--"}°C) is inside the ${thresholds.deactivationTempC.toFixed(1)}°C–${thresholds.activationTempC.toFixed(1)}°C deadband; motor stays ON.`,
     },
     standby: {
       label: "Standby",
-      description: `Temperature (${telemetry.temperatureC?.toFixed(1) ?? "--"}°C) is at or below the ${thresholds.deactivationTempC.toFixed(1)}°C deactivation threshold; motor remains OFF.`,
+      description: `Temperature (${telemetry.temperatureC?.toFixed(1) ?? "--"}°C) is at or below ${thresholds.deactivationTempC.toFixed(1)}°C; motor stays OFF.`,
     },
     manual_override: {
-      label: "Overridden by Manual Mode",
+      label: "Paused (Manual Mode)",
       description:
-        "Automatic hysteresis evaluation is paused while Manual Mode is selected.",
+        "Automatic hysteresis evaluation is bypassed while Manual Mode is active.",
     },
     unavailable: {
       label: "DHT11 Unavailable",
       description:
-        "Automatic temperature control cannot evaluate thresholds because DHT11 data is unavailable.",
+        "Automatic threshold evaluation is paused while DHT11 telemetry is unavailable.",
     },
   };
 
   return (
-    <div className={cn(isCompact ? "space-y-4" : "space-y-6")}>
-      {/* Simulation honesty notice */}
+    <div className="space-y-6">
+      {/* Page Heading */}
+      <div>
+        <h1 className="text-2xl font-semibold tracking-tight text-ink">
+          Fan Control
+        </h1>
+        <p className="mt-1 text-sm text-ink-muted">
+          Configure automatic temperature hysteresis or manual PWM override for
+          the 12V DC gear motor.
+        </p>
+      </div>
+
+      {/* Simulation / Hardware Status Notice */}
       <div className="flex items-start gap-3 rounded-xl border border-line bg-card px-4 py-3 text-xs text-ink-muted">
         <Info aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
         <p>
           {isDisconnected
-            ? "Hardware Mode is currently disconnected. Controls are disabled until an ESP32-S2 connection is available or Demo Mode is enabled."
-            : "Frontend Simulation Active: Adjusting modes, thresholds, or manual PWM updates the simulated L298N control command state only — no physical 12V DC motor is connected."}
+            ? "Hardware is disconnected. Fan controls are disabled until an ESP32-S2 connection is established or Demo Simulation is enabled in Settings."
+            : "Simulation active: Mode changes, thresholds, and PWM slider commands update the simulated L298N driver state only. No physical motor is connected."}
         </p>
       </div>
 
-      {/* Mode selection */}
+      {/* Operating Mode Selection */}
       <section aria-label="Operating mode selection">
         <ModeSelector />
       </section>
 
-      <div
-        className={cn(
-          "grid grid-cols-1 lg:grid-cols-3",
-          isCompact ? "gap-4" : "gap-6"
-        )}
-      >
-        <div className={cn("lg:col-span-2", isCompact ? "space-y-4" : "space-y-6")}>
-          {isManual ? (
-            /* MANUAL MODE PANEL */
-            <Card>
-              <CardHeader className="flex flex-row items-start justify-between gap-3">
-                <div>
-                  <CardTitle className="flex items-center gap-2">
-                    <Sliders aria-hidden="true" className="h-4 w-4 text-amber-500" />
-                    <span>Manual Motor Control</span>
-                  </CardTitle>
-                  <CardDescription>
-                    Direct simulated command output to L298N Motor Driver
-                  </CardDescription>
-                </div>
-                <Badge variant="warning">Manual Override Active</Badge>
-              </CardHeader>
+      {/* Visually Separated AUTO and MANUAL Control Panels + Summary */}
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
+        {/* AUTO Section */}
+        <div
+          className={cn(
+            "space-y-5 xl:col-span-4 transition-opacity",
+            !isAuto && "opacity-65"
+          )}
+        >
+          <Card className={cn(isAuto && "border-accent/50")}>
+            <CardHeader className="flex flex-row items-start justify-between gap-2">
+              <div>
+                <CardTitle className="flex items-center gap-2 text-base">
+                  <Cpu aria-hidden="true" className="h-4 w-4 text-accent" />
+                  <span>AUTO Mode</span>
+                </CardTitle>
+                <CardDescription>
+                  Temperature-driven hysteresis control
+                </CardDescription>
+              </div>
+              <Badge variant={isAuto ? "info" : "inactive"}>
+                {isAuto ? "ACTIVE" : "INACTIVE"}
+              </Badge>
+            </CardHeader>
 
-              <CardContent className="space-y-6">
-                <div className="flex items-start gap-2.5 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3.5 py-2.5 text-xs text-amber-800 dark:text-amber-300">
-                  <AlertTriangle
+            <CardContent className="space-y-4">
+              <div className="grid grid-cols-2 gap-3 text-xs">
+                <div className="rounded-lg border border-line bg-elevated p-3">
+                  <span className="text-ink-muted">Current Temp</span>
+                  <p className="mt-1 text-lg font-semibold text-ink tabular-nums">
+                    {telemetry.temperatureC !== null
+                      ? `${telemetry.temperatureC.toFixed(1)} °C`
+                      : "--.- °C"}
+                  </p>
+                </div>
+                <div className="rounded-lg border border-line bg-elevated p-3">
+                  <span className="text-ink-muted">Auto State</span>
+                  <p className="mt-1 text-sm font-semibold text-ink">
+                    {autoPhaseDetails[autoControlPhase].label}
+                  </p>
+                </div>
+              </div>
+
+              <p className="rounded-lg border border-line bg-elevated/50 px-3.5 py-2.5 text-xs text-ink-muted">
+                {autoPhaseDetails[autoControlPhase].description}
+              </p>
+            </CardContent>
+          </Card>
+
+          <TemperatureThreshold
+            title="AUTO Thresholds"
+            description="Adjust activation and deactivation temperatures"
+          />
+        </div>
+
+        {/* MANUAL Section */}
+        <div
+          className={cn(
+            "xl:col-span-4 transition-opacity",
+            !isManual && "opacity-65"
+          )}
+        >
+          <Card className={cn("h-full", isManual && "border-amber-500/50")}>
+            <CardHeader className="flex flex-row items-start justify-between gap-2">
+              <div>
+                <CardTitle className="flex items-center gap-2 text-base">
+                  <Sliders
                     aria-hidden="true"
-                    className="mt-0.5 h-4 w-4 shrink-0"
+                    className="h-4 w-4 text-[#D97706] dark:text-[#FBBF24]"
                   />
-                  <span>
-                    Manual mode overrides automatic temperature threshold
-                    control. Switch back to AUTO mode to resume hysteresis
-                    regulation.
-                  </span>
-                </div>
+                  <span>MANUAL Mode</span>
+                </CardTitle>
+                <CardDescription>
+                  Direct ON/OFF and commanded PWM output
+                </CardDescription>
+              </div>
+              <Badge variant={isManual ? "warning" : "inactive"}>
+                {isManual ? "OVERRIDE ACTIVE" : "STANDBY"}
+              </Badge>
+            </CardHeader>
 
-                {/* Motor ON/OFF Switch */}
-                <div className="flex items-center justify-between rounded-xl border border-line bg-elevated/70 px-4 py-3.5">
+            <CardContent className="space-y-5">
+              <div className="flex items-start gap-2.5 rounded-lg border border-[#D97706]/30 bg-[#D97706]/10 px-3.5 py-2.5 text-xs text-[#B45309] dark:text-[#FBBF24]">
+                <AlertTriangle
+                  aria-hidden="true"
+                  className="mt-0.5 h-4 w-4 shrink-0"
+                />
+                <span>
+                  Manual mode overrides automatic temperature threshold control.
+                </span>
+              </div>
+
+              <div className="flex items-center justify-between rounded-lg border border-line bg-elevated p-4">
+                <div>
+                  <Label
+                    htmlFor="manual-motor-switch"
+                    className="text-sm font-semibold text-ink cursor-pointer"
+                  >
+                    Motor Power
+                  </Label>
+                  <p className="mt-0.5 text-xs text-ink-muted">
+                    Commanded 12V motor ON / OFF
+                  </p>
+                </div>
+                <div className="flex items-center gap-2.5">
+                  <span className="text-xs font-semibold text-ink tabular-nums">
+                    {manualControl.motorOn ? "ON" : "OFF"}
+                  </span>
+                  <Switch
+                    id="manual-motor-switch"
+                    checked={manualControl.motorOn}
+                    disabled={isDisconnected || !isManual}
+                    onCheckedChange={setManualMotorOn}
+                    aria-label="Toggle manual motor ON or OFF"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-3 rounded-lg border border-line bg-elevated p-4">
+                <div className="flex items-center justify-between gap-2">
                   <div>
                     <Label
-                      htmlFor="manual-motor-switch"
-                      className="text-sm font-semibold text-ink cursor-pointer"
+                      htmlFor="manual-pwm-slider"
+                      className="text-sm font-semibold text-ink"
                     >
-                      12V DC Gear Motor Command
+                      Commanded PWM
                     </Label>
-                    <p className="mt-0.5 text-xs text-ink-muted">
-                      Toggle simulated motor power state (ON / OFF)
+                    <p className="text-xs text-ink-muted">
+                      L298N duty cycle (0% – 100%)
                     </p>
                   </div>
-                  <div className="flex items-center gap-3">
-                    <span className="text-xs font-semibold text-ink tabular-nums">
-                      {manualControl.motorOn ? "ON" : "OFF"}
+                  <div className="text-right">
+                    <span className="text-2xl font-semibold text-ink tabular-nums">
+                      {manualControl.motorOn ? manualControl.pwmPercent : 0}%
                     </span>
-                    <Switch
-                      id="manual-motor-switch"
-                      checked={manualControl.motorOn}
-                      disabled={isDisconnected}
-                      onCheckedChange={setManualMotorOn}
-                      aria-label="Toggle manual motor ON or OFF"
-                    />
+                    {!manualControl.motorOn && (
+                      <p className="text-[11px] text-ink-muted">
+                        Preset: {manualControl.pwmPercent}%
+                      </p>
+                    )}
                   </div>
                 </div>
 
-                {/* PWM Slider */}
-                <div className="space-y-3 rounded-xl border border-line bg-elevated/70 p-4">
-                  <div className="flex items-center justify-between gap-2">
-                    <div>
-                      <Label
-                        htmlFor="manual-pwm-slider"
-                        className="text-sm font-semibold text-ink"
-                      >
-                        Commanded PWM Duty Cycle
-                      </Label>
-                      <p className="text-xs text-ink-muted">
-                        Selected output command (0% – 100%) sent to L298N ENA
-                        channel
-                      </p>
-                    </div>
-                    <div className="text-right">
-                      <span className="text-2xl font-semibold text-ink tabular-nums">
-                        {manualControl.motorOn ? manualControl.pwmPercent : 0}%
-                      </span>
-                      {!manualControl.motorOn && (
-                        <p className="text-[11px] text-ink-muted">
-                          Preset: {manualControl.pwmPercent}% (Motor OFF)
-                        </p>
-                      )}
-                    </div>
-                  </div>
+                <Slider
+                  id="manual-pwm-slider"
+                  value={[manualControl.pwmPercent]}
+                  min={0}
+                  max={100}
+                  step={5}
+                  disabled={isDisconnected || !isManual}
+                  onValueChange={(vals) => setManualPwm(vals[0] ?? 0)}
+                  aria-label="Commanded PWM percentage"
+                />
 
-                  <Slider
-                    id="manual-pwm-slider"
-                    value={[manualControl.pwmPercent]}
-                    min={0}
-                    max={100}
-                    step={5}
-                    disabled={isDisconnected}
-                    onValueChange={(vals) => setManualPwm(vals[0] ?? 0)}
-                    aria-label="Commanded PWM percentage"
-                  />
-
-                  <div className="flex justify-between text-[11px] text-ink-muted tabular-nums">
-                    <span>0% (Stop)</span>
-                    <span>25%</span>
-                    <span>50%</span>
-                    <span>75%</span>
-                    <span>100% (Full Command)</span>
-                  </div>
-
-                  <p className="border-t border-line pt-2.5 text-[11px] text-ink-muted">
-                    Note: This percentage represents the commanded PWM signal
-                    only. No tachometer or RPM sensor is present on the hardware.
-                  </p>
+                <div className="flex justify-between text-[11px] text-ink-muted tabular-nums">
+                  <span>0%</span>
+                  <span>25%</span>
+                  <span>50%</span>
+                  <span>75%</span>
+                  <span>100%</span>
                 </div>
-              </CardContent>
-            </Card>
-          ) : (
-            /* AUTO MODE PANEL */
-            <div className={cn(isCompact ? "space-y-4" : "space-y-6")}>
-              <Card>
-                <CardHeader className="flex flex-row items-start justify-between gap-3">
-                  <div>
-                    <CardTitle className="flex items-center gap-2">
-                      <Cpu aria-hidden="true" className="h-4 w-4 text-accent" />
-                      <span>Automatic Control State</span>
-                    </CardTitle>
-                    <CardDescription>
-                      Live hysteresis evaluation from simulated DHT11 readings
-                    </CardDescription>
-                  </div>
-                  <Badge variant="info">AUTO ACTIVE</Badge>
-                </CardHeader>
 
-                <CardContent className="space-y-4">
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                    <div className="rounded-lg border border-line bg-elevated p-3.5">
-                      <span className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
-                        Current Temp
-                      </span>
-                      <p className="mt-1 text-xl font-semibold text-ink tabular-nums">
-                        {telemetry.temperatureC !== null
-                          ? `${telemetry.temperatureC.toFixed(1)} °C`
-                          : "-- °C"}
-                      </p>
-                    </div>
-                    <div className="rounded-lg border border-line bg-elevated p-3.5">
-                      <span className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
-                        Control Phase
-                      </span>
-                      <p className="mt-1 text-sm font-semibold text-ink">
-                        {autoPhaseDetails[autoControlPhase].label}
-                      </p>
-                    </div>
-                    <div className="rounded-lg border border-line bg-elevated p-3.5">
-                      <span className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
-                        Commanded PWM
-                      </span>
-                      <p className="mt-1 text-xl font-semibold text-ink tabular-nums">
-                        {isDisconnected
-                          ? "0%"
-                          : `${telemetry.commandedPwmPercent}%`}
-                      </p>
-                    </div>
-                  </div>
-
-                  <p className="rounded-lg border border-line bg-elevated/50 px-3.5 py-2.5 text-xs text-ink-muted">
-                    {autoPhaseDetails[autoControlPhase].description}
-                  </p>
-                </CardContent>
-              </Card>
-
-              <TemperatureThreshold />
-            </div>
-          )}
-
-          {/* Concise Logic Reference */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Fan aria-hidden="true" className="h-4 w-4 text-accent-secondary" />
-                <span>AUTO / MANUAL Control Logic</span>
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="grid grid-cols-1 gap-4 text-xs text-ink-muted sm:grid-cols-2">
-              <div className="rounded-lg border border-line bg-elevated/50 p-3.5">
-                <p className="font-semibold text-ink">AUTO Mode (Hysteresis)</p>
-                <p className="mt-1.5 leading-relaxed">
-                  Turns the 12V motor ON when temperature reaches or exceeds the
-                  activation threshold, turns it OFF at or below the deactivation
-                  threshold, and holds the prior state inside the deadband.
-                </p>
-              </div>
-              <div className="rounded-lg border border-line bg-elevated/50 p-3.5">
-                <p className="font-semibold text-ink">
-                  MANUAL Mode (Command Override)
-                </p>
-                <p className="mt-1.5 leading-relaxed">
-                  Overrides automatic temperature evaluation so you can test the
-                  ON/OFF command and 0–100% L298N PWM duty-cycle setting
-                  directly in the simulation.
+                <p className="border-t border-line pt-2.5 text-[11px] text-ink-muted">
+                  PWM represents the commanded drive signal only (no tachometer
+                  or measured RPM).
                 </p>
               </div>
             </CardContent>
           </Card>
         </div>
 
-        <div className="lg:col-span-1">
-          <MotorStatus />
+        {/* Live Motor Summary */}
+        <div className="xl:col-span-4">
+          <MotorStatus showControlLink={false} />
         </div>
       </div>
     </div>

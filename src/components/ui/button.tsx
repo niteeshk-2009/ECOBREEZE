@@ -9,14 +9,14 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "bg-accent text-slate-950 dark:text-slate-950 font-semibold hover:opacity-90",
+          "bg-accent text-accent-ink font-semibold hover:opacity-90 shadow-2xs",
         secondary:
-          "border border-line bg-elevated text-ink hover:bg-line/50",
+          "border border-line bg-elevated text-ink hover:bg-line/60",
         outline:
-          "border border-line bg-transparent text-ink hover:bg-elevated",
+          "border border-line bg-card text-ink hover:bg-elevated",
         ghost: "text-ink-muted hover:bg-elevated hover:text-ink",
         destructive:
-          "border border-rose-500/30 bg-rose-500/15 text-rose-700 dark:text-rose-300 hover:bg-rose-500/25",
+          "border border-red-600/30 bg-red-600/10 text-red-700 dark:text-red-400 hover:bg-red-600/20",
       },
       size: {
         default: "h-9 px-4 py-2",
@@ -39,7 +39,10 @@ export interface ButtonProps
 }
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, asChild = false, type = "button", ...props }, ref) => {
+  (
+    { className, variant, size, asChild = false, type = "button", ...props },
+    ref
+  ) => {
     const Comp = asChild ? Slot : "button";
     return (
       <Comp

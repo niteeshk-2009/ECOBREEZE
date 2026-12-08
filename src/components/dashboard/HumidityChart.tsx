@@ -35,7 +35,7 @@ interface HumidityChartProps {
 }
 
 export function HumidityChart({
-  height = 220,
+  height = 280,
   defaultRange = "6h",
 }: HumidityChartProps) {
   const [range, setRange] = useState<TimeRangeOption>(defaultRange);
@@ -48,17 +48,17 @@ export function HumidityChart({
     return history.slice(-count);
   }, [history, range]);
 
-  const gridColor = isDark ? "rgba(148, 163, 184, 0.12)" : "#E2E8F0";
-  const axisColor = isDark ? "#94A3B8" : "#64748B";
-  const lineColor = isDark ? "#14B8A6" : "#0D9488";
+  const gridColor = isDark ? "#2B394B" : "#E8EDF3";
+  const axisColor = isDark ? "#9CAFC3" : "#64748B";
+  const lineColor = isDark ? "#38BDF8" : "#0891B2";
 
   return (
     <Card className="h-full">
       <CardHeader className="flex flex-row items-center justify-between gap-2">
         <div className="min-w-0">
-          <CardTitle>Humidity History (DHT11)</CardTitle>
+          <CardTitle className="text-base">Humidity Trend</CardTitle>
           <CardDescription>
-            Simulated relative humidity (%) trend
+            DHT11 relative humidity (%) over time
           </CardDescription>
         </div>
         <div
@@ -73,7 +73,7 @@ export function HumidityChart({
               onClick={() => setRange(option.value)}
               aria-pressed={range === option.value}
               className={cn(
-                "rounded-md px-2 py-1 text-xs font-medium transition-colors cursor-pointer",
+                "rounded-md px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer",
                 range === option.value
                   ? "bg-card text-ink shadow-2xs border border-line"
                   : "text-ink-muted hover:text-ink border border-transparent"
@@ -89,7 +89,7 @@ export function HumidityChart({
         {dataSourceMode === "hardware" ? (
           <div
             style={{ height }}
-            className="flex flex-col items-center justify-center rounded-lg border border-dashed border-line bg-elevated/50 px-4 text-center"
+            className="flex flex-col items-center justify-center rounded-lg border border-dashed border-line bg-elevated/60 px-4 text-center"
           >
             <p className="text-sm font-medium text-ink">
               Humidity Telemetry Unavailable
@@ -101,7 +101,7 @@ export function HumidityChart({
         ) : !mounted ? (
           <div
             style={{ height }}
-            className="animate-pulse rounded-lg bg-elevated/60"
+            className="animate-pulse rounded-lg bg-elevated"
             aria-label="Loading humidity chart"
           />
         ) : (
@@ -109,11 +109,11 @@ export function HumidityChart({
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart
                 data={visibleData}
-                margin={{ top: 10, right: 12, left: 0, bottom: 6 }}
+                margin={{ top: 12, right: 14, left: 0, bottom: 6 }}
               >
                 <defs>
                   <linearGradient id="humidityFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor={lineColor} stopOpacity={0.22} />
+                    <stop offset="5%" stopColor={lineColor} stopOpacity={0.18} />
                     <stop offset="95%" stopColor={lineColor} stopOpacity={0.0} />
                   </linearGradient>
                 </defs>
@@ -137,19 +137,20 @@ export function HumidityChart({
                   axisLine={false}
                   domain={[25, 90]}
                   tickFormatter={(v) => `${v}%`}
-                  width={36}
+                  width={40}
                 />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: isDark ? "#1B293B" : "#FFFFFF",
-                    borderColor: isDark ? "rgba(148,163,184,0.22)" : "#E2E8F0",
+                    backgroundColor: isDark ? "#243247" : "#FFFFFF",
+                    borderColor: isDark ? "#2B394B" : "#E8EDF3",
                     borderRadius: "0.5rem",
                     color: isDark ? "#F1F5F9" : "#172033",
                     fontSize: "12px",
+                    boxShadow: "0 4px 12px rgba(15, 23, 42, 0.08)",
                   }}
                   formatter={(value) => [
                     `${Number(value).toFixed(1)} %`,
-                    "Humidity (Sim)",
+                    "Humidity",
                   ]}
                   labelFormatter={(label) => `Time: ${label}`}
                 />

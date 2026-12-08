@@ -1,8 +1,8 @@
 import type {
   HumidityStatus,
+  ReadingTrend,
   SensorAvailabilityMap,
   TemperatureStatus,
-  TemperatureTrend,
 } from "@/types/sensor";
 import type {
   AutoControlPhase,
@@ -102,7 +102,6 @@ export function computeAutoCommandedPwm(
   }
 
   if (temperatureC < thresholds.activationTempC) {
-    // Cooling down inside the hysteresis hold band
     return 55;
   }
 
@@ -146,16 +145,17 @@ export function classifyHumidityStatus(
   return "NORMAL";
 }
 
-export function determineTemperatureTrend(
-  currentTempC: number | null,
-  previousTempC: number | null
-): TemperatureTrend {
-  if (currentTempC === null || previousTempC === null) {
+export function determineReadingTrend(
+  currentValue: number | null,
+  previousValue: number | null,
+  thresholdDelta = 0.08
+): ReadingTrend {
+  if (currentValue === null || previousValue === null) {
     return "steady";
   }
-  const delta = currentTempC - previousTempC;
-  if (delta >= 0.08) return "rising";
-  if (delta <= -0.08) return "falling";
+  const delta = currentValue - previousValue;
+  if (delta >= thresholdDelta) return "rising";
+  if (delta <= -thresholdDelta) return "falling";
   return "steady";
 }
 
@@ -188,103 +188,21 @@ export function determineSystemCondition(params: {
   dataSourceMode: DataSourceMode;
   temperatureStatus: TemperatureStatus;
   availability: SensorAvailabilityMap;
-  liquidDetected: boolean | null;
 }): SystemCondition {
   if (params.dataSourceMode === "hardware") {
     return "disconnected";
   }
 
-  if (
-    params.availability.dht11 === "unavailable" ||
-    params.availability.opticalLiquidSensor === "unavailable"
-  ) {
+  if (params.availability.dht11 === "unavailable") {
     return "critical";
   }
 
-  if (params.temperatureStatus === "HIGH") {
-    return "warning";
-  }
-
   if (
-    params.temperatureStatus === "WARNING" ||
-    params.liquidDetected === true
+    params.temperatureStatus === "HIGH" ||
+    params.temperatureStatus === "WARNING"
   ) {
     return "warning";
   }
 
   return "normal";
 }
-
-export interface HardwareInventoryItem {
-  id: string;
-  name: string;
-  role: string;
-  telemetryScope: string;
-}
-
-/**
- * Authoritative list of project hardware components.
- * Telemetry and UI controls are strictly scoped to what these components support.
- */
-export const VERIFIED_HARDWARE_INVENTORY: HardwareInventoryItem[] = [
-  {
-    id: "esp32-s2",
-    name: "ESP32-S2 Development Board",
-    role: "Main microcontroller & future telemetry host",
-    telemetryScope: "Controller connection status (currently Disconnected)",
-  },
-  {
-    id: "dht11",
-    name: "DHT11 Temperature & Humidity Sensor",
-    role: "Ambient thermal and relative humidity sensing",
-    telemetryScope: "Temperature (°C), Humidity (%), Sensor availability",
-  },
-  {
-    id: "optical-liquid",
-    name: "Optical Liquid Level Sensor",
-    role: "Point liquid presence detection",
-    telemetryScope: "Binary detection state (Liquid Detected / Not Detected)",
-  },
-  {
-    id: "dc-motor",
-    name: "12V DC Gear Motor",
-    role: "Primary cooling fan actuator",
-    telemetryScope: "Commanded ON/OFF state (no RPM sensor present)",
-  },
-  {
-    id: "l298n",
-    name: "L298N Motor Driver",
-    role: "PWM & direction drive stage for 12V DC motor",
-    telemetryScope: "Commanded PWM duty cycle (0–100%)",
-  },
-  {
-    id: "relay",
-    name: "Relay Module",
-    role: "Available switching component (wiring TBD in hardware phase)",
-    telemetryScope: "Listed component only; state not assumed without wiring",
-  },
-  {
-    id: "breadboard",
-    name: "Breadboard",
-    role: "Prototyping interconnect platform",
-    telemetryScope: "Passive prototyping hardware",
-  },
-  {
-    id: "mini-solar",
-    name: "Mini Solar Panel",
-    role: "Available power component (no V/I telemetry hardware)",
-    telemetryScope: "Listed component only; no voltage/current telemetry",
-  },
-  {
-    id: "jumper-wires",
-    name: "Jumper Wires (M-M, F-F, M-F)",
-    role: "Signal and power routing interconnects",
-    telemetryScope: "Passive wiring",
-  },
-  {
-    id: "multimeter",
-    name: "Multimeter",
-    role: "Manual bench electrical testing",
-    telemetryScope: "Manual diagnostics only; not dashboard telemetry",
-  },
-];

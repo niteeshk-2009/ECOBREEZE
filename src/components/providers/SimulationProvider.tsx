@@ -14,8 +14,8 @@ import {
   computeAutoCommandedPwm,
   DEFAULT_THRESHOLDS,
   determineAutoControlPhase,
+  determineReadingTrend,
   determineSystemCondition,
-  determineTemperatureTrend,
   evaluateHysteresisMotorState,
   validateThresholds,
   type ThresholdValidationResult,
@@ -32,15 +32,14 @@ import {
 import type {
   HistoryPoint,
   HumidityStatus,
+  ReadingTrend,
   TelemetryReading,
   TemperatureStatus,
-  TemperatureTrend,
 } from "@/types/sensor";
 import type {
   AutoControlPhase,
   DataSourceMode,
   HardwareProviderStatus,
-  LayoutDensity,
   ManualControlState,
   OperatingMode,
   SystemCondition,
@@ -62,10 +61,10 @@ interface SimulationContextValue {
   events: SystemEvent[];
   temperatureStatus: TemperatureStatus;
   humidityStatus: HumidityStatus;
-  temperatureTrend: TemperatureTrend;
+  temperatureTrend: ReadingTrend;
+  humidityTrend: ReadingTrend;
   autoControlPhase: AutoControlPhase;
   systemCondition: SystemCondition;
-  lastLiquidChangeTimestamp: string;
   pauseSimulation: () => void;
   resumeSimulation: () => void;
   resetSimulation: () => void;
@@ -76,11 +75,7 @@ interface SimulationContextValue {
   resetThresholds: () => void;
   setDefaultOperatingMode: (mode: OperatingMode) => void;
   setDemoSimulationEnabled: (enabled: boolean) => void;
-  setLayoutDensity: (density: LayoutDensity) => void;
-  toggleSimulatedLiquidState: () => void;
-  toggleSimulatedSensorAvailability: (
-    sensor: "dht11" | "opticalLiquidSensor"
-  ) => void;
+  toggleDht11Availability: () => void;
 }
 
 const SimulationContext = createContext<SimulationContextValue | null>(null);
@@ -92,7 +87,6 @@ const INITIAL_CONFIG: SystemConfig = {
   defaultOperatingMode: "AUTO",
   temperatureUnit: "C",
   demoSimulationEnabled: true,
-  layoutDensity: "comfortable",
 };
 
 const INITIAL_MANUAL: ManualControlState = {
@@ -134,7 +128,7 @@ export function SimulationProvider({
     return () => window.cancelAnimationFrame(rafId);
   }, []);
 
-  // Periodic simulation tick when Demo Mode is active and not paused
+  // Periodic simulation tick when Demo Mode is active and running
   useEffect(() => {
     if (!config.demoSimulationEnabled || !isRunning) {
       return;
@@ -234,8 +228,8 @@ export function SimulationProvider({
           message: `Operating mode changed to ${mode}`,
           detail:
             mode === "MANUAL"
-              ? "Manual control overrides automatic temperature thresholds"
-              : `Automatic hysteresis active (${config.thresholds.deactivationTempC}°C – ${config.thresholds.activationTempC}°C)`,
+              ? "Manual override active"
+              : `Hysteresis ${config.thresholds.deactivationTempC}°C – ${config.thresholds.activationTempC}°C`,
           timestamp: nowIso,
         };
 
@@ -270,7 +264,7 @@ export function SimulationProvider({
             message: on
               ? "Motor switched ON (MANUAL)"
               : "Motor switched OFF (MANUAL)",
-            detail: `Commanded PWM output: ${nextPwm}%`,
+            detail: `Commanded PWM: ${nextPwm}%`,
             timestamp: nowIso,
           };
           return {
@@ -335,8 +329,8 @@ export function SimulationProvider({
           id: `cfg-${Date.now()}`,
           type: "config_updated",
           severity: "info",
-          message: `Temperature thresholds updated (${next.deactivationTempC.toFixed(1)}°C / ${next.activationTempC.toFixed(1)}°C)`,
-          detail: "Hysteresis control band updated in demonstration state",
+          message: `Thresholds updated (${next.deactivationTempC.toFixed(1)}°C / ${next.activationTempC.toFixed(1)}°C)`,
+          detail: "Hysteresis deadband updated",
           timestamp: nowIso,
         };
 
@@ -366,102 +360,41 @@ export function SimulationProvider({
     setConfig((prev) => ({ ...prev, demoSimulationEnabled: enabled }));
   }, []);
 
-  const setLayoutDensity = useCallback((density: LayoutDensity) => {
-    setConfig((prev) => ({ ...prev, layoutDensity: density }));
-  }, []);
-
-  const toggleSimulatedLiquidState = useCallback(() => {
+  const toggleDht11Availability = useCallback(() => {
     const nowIso = new Date().toISOString();
     setSimState((prev) => {
-      if (prev.liquidAvailability !== "simulated") return prev;
-      const nextDetected = !prev.liquidDetected;
+      const nextStatus =
+        prev.dht11Availability === "simulated" ? "unavailable" : "simulated";
       const ev: SystemEvent = {
-        id: `liq-manual-${Date.now()}`,
-        type: "liquid_changed",
-        severity: nextDetected ? "warning" : "info",
-        message: nextDetected
-          ? "Optical sensor state changed: Liquid Detected"
-          : "Optical sensor state changed: Not Detected",
-        detail: "Simulated optical detection test toggle",
+        id: `avail-dht-${Date.now()}`,
+        type: "sensor_unavailable",
+        severity: nextStatus === "unavailable" ? "critical" : "info",
+        message:
+          nextStatus === "unavailable"
+            ? "DHT11 sensor unavailable"
+            : "DHT11 sensor reading restored",
+        detail:
+          nextStatus === "unavailable"
+            ? "Simulated DHT11 fault active"
+            : "Simulated DHT11 stream active",
         timestamp: nowIso,
       };
       return {
         ...prev,
-        liquidDetected: nextDetected,
-        lastLiquidChangeTimestamp: nowIso,
+        dht11Availability: nextStatus,
+        motorOn:
+          nextStatus === "unavailable" && operatingMode === "AUTO"
+            ? false
+            : prev.motorOn,
+        commandedPwmPercent:
+          nextStatus === "unavailable" && operatingMode === "AUTO"
+            ? 0
+            : prev.commandedPwmPercent,
         events: [ev, ...prev.events].slice(0, 50),
         lastUpdated: nowIso,
       };
     });
-  }, []);
-
-  const toggleSimulatedSensorAvailability = useCallback(
-    (sensor: "dht11" | "opticalLiquidSensor") => {
-      const nowIso = new Date().toISOString();
-      setSimState((prev) => {
-        if (sensor === "dht11") {
-          const nextStatus =
-            prev.dht11Availability === "simulated"
-              ? "unavailable"
-              : "simulated";
-          const ev: SystemEvent = {
-            id: `avail-dht-${Date.now()}`,
-            type: "sensor_unavailable",
-            severity: nextStatus === "unavailable" ? "critical" : "info",
-            message:
-              nextStatus === "unavailable"
-                ? "Sensor unavailable: DHT11"
-                : "DHT11 simulation restored",
-            detail:
-              nextStatus === "unavailable"
-                ? "Simulated fault state for DHT11 temperature/humidity sensor"
-                : "DHT11 demonstration stream resumed",
-            timestamp: nowIso,
-          };
-          return {
-            ...prev,
-            dht11Availability: nextStatus,
-            motorOn:
-              nextStatus === "unavailable" && operatingMode === "AUTO"
-                ? false
-                : prev.motorOn,
-            commandedPwmPercent:
-              nextStatus === "unavailable" && operatingMode === "AUTO"
-                ? 0
-                : prev.commandedPwmPercent,
-            events: [ev, ...prev.events].slice(0, 50),
-            lastUpdated: nowIso,
-          };
-        }
-
-        const nextStatus =
-          prev.liquidAvailability === "simulated"
-            ? "unavailable"
-            : "simulated";
-        const ev: SystemEvent = {
-          id: `avail-liq-${Date.now()}`,
-          type: "sensor_unavailable",
-          severity: nextStatus === "unavailable" ? "critical" : "info",
-          message:
-            nextStatus === "unavailable"
-              ? "Sensor unavailable: Optical Liquid Level Sensor"
-              : "Optical Liquid Level Sensor simulation restored",
-          detail:
-            nextStatus === "unavailable"
-              ? "Simulated fault state for optical liquid-level sensor"
-              : "Optical detection demonstration stream resumed",
-          timestamp: nowIso,
-        };
-        return {
-          ...prev,
-          liquidAvailability: nextStatus,
-          events: [ev, ...prev.events].slice(0, 50),
-          lastUpdated: nowIso,
-        };
-      });
-    },
-    [operatingMode]
-  );
+  }, [operatingMode]);
 
   const temperatureStatus = useMemo(
     () => classifyTemperatureStatus(telemetry.temperatureC, config.thresholds),
@@ -475,11 +408,22 @@ export function SimulationProvider({
 
   const temperatureTrend = useMemo(
     () =>
-      determineTemperatureTrend(
+      determineReadingTrend(
         telemetry.temperatureC,
-        simState.previousTemperatureC
+        simState.previousTemperatureC,
+        0.08
       ),
     [telemetry.temperatureC, simState.previousTemperatureC]
+  );
+
+  const humidityTrend = useMemo(
+    () =>
+      determineReadingTrend(
+        telemetry.humidityPercent,
+        simState.previousHumidityPercent,
+        0.15
+      ),
+    [telemetry.humidityPercent, simState.previousHumidityPercent]
   );
 
   const autoControlPhase = useMemo(
@@ -499,14 +443,8 @@ export function SimulationProvider({
         dataSourceMode,
         temperatureStatus,
         availability: telemetry.availability,
-        liquidDetected: telemetry.liquidDetected,
       }),
-    [
-      dataSourceMode,
-      temperatureStatus,
-      telemetry.availability,
-      telemetry.liquidDetected,
-    ]
+    [dataSourceMode, temperatureStatus, telemetry.availability]
   );
 
   const value: SimulationContextValue = {
@@ -523,9 +461,9 @@ export function SimulationProvider({
     temperatureStatus,
     humidityStatus,
     temperatureTrend,
+    humidityTrend,
     autoControlPhase,
     systemCondition,
-    lastLiquidChangeTimestamp: simState.lastLiquidChangeTimestamp,
     pauseSimulation,
     resumeSimulation,
     resetSimulation,
@@ -536,9 +474,7 @@ export function SimulationProvider({
     resetThresholds,
     setDefaultOperatingMode,
     setDemoSimulationEnabled,
-    setLayoutDensity,
-    toggleSimulatedLiquidState,
-    toggleSimulatedSensorAvailability,
+    toggleDht11Availability,
   };
 
   return (

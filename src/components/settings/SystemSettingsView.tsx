@@ -1,8 +1,17 @@
 "use client";
 
-import { Cpu, Monitor, Moon, SlidersHorizontal, Sun } from "lucide-react";
+import {
+  Monitor,
+  Moon,
+  Pause,
+  Play,
+  RotateCcw,
+  SlidersHorizontal,
+  Sun,
+} from "lucide-react";
 import { TemperatureThreshold } from "@/components/controls/TemperatureThreshold";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -14,20 +23,21 @@ import { Label } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { useSimulation } from "@/hooks/useSimulation";
 import { useTheme } from "@/hooks/useTheme";
-import { VERIFIED_HARDWARE_INVENTORY } from "@/lib/control-logic";
 import { cn } from "@/lib/utils";
-import type { LayoutDensity, OperatingMode } from "@/types/system";
+import type { OperatingMode } from "@/types/system";
 
 export function SystemSettingsView() {
   const {
     config,
+    dataSourceMode,
+    isRunning,
+    pauseSimulation,
+    resumeSimulation,
+    resetSimulation,
     setDefaultOperatingMode,
     setDemoSimulationEnabled,
-    setLayoutDensity,
   } = useSimulation();
   const { theme, mounted, setTheme } = useTheme();
-
-  const isCompact = config.layoutDensity === "compact";
 
   const themeOptions: {
     value: string;
@@ -40,39 +50,47 @@ export function SystemSettingsView() {
   ];
 
   return (
-    <div className={cn(isCompact ? "space-y-4" : "space-y-6")}>
+    <div className="space-y-6">
+      {/* Page Heading */}
+      <div>
+        <h1 className="text-2xl font-semibold tracking-tight text-ink">
+          Settings
+        </h1>
+        <p className="mt-1 text-sm text-ink-muted">
+          Threshold configuration, operating defaults, demo simulation controls,
+          and appearance.
+        </p>
+      </div>
+
       {/* 1. Temperature Configuration */}
       <TemperatureThreshold
         title="Temperature Configuration"
-        description="Set automatic fan activation and deactivation thresholds (deactivation must be lower than activation)"
+        description="Configure activation and deactivation thresholds (deactivation must be lower than activation)"
       />
 
-      {/* 2. Operating Preferences & 3. Interface Preferences */}
-      <div
-        className={cn(
-          "grid grid-cols-1 lg:grid-cols-2",
-          isCompact ? "gap-4" : "gap-6"
-        )}
-      >
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+        {/* 2. Operating Preferences */}
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <SlidersHorizontal aria-hidden="true" className="h-4 w-4 text-accent" />
+            <CardTitle className="flex items-center gap-2 text-base">
+              <SlidersHorizontal
+                aria-hidden="true"
+                className="h-4 w-4 text-accent"
+              />
               <span>Operating Preferences</span>
             </CardTitle>
             <CardDescription>
-              Demonstration mode source, unit standard, and reset default mode
+              Default startup mode and measurement unit
             </CardDescription>
           </CardHeader>
 
           <CardContent className="space-y-5">
-            {/* Default operating mode */}
             <div className="space-y-2">
               <Label className="text-xs font-medium text-ink">
-                Default Operating Mode (on Reset)
+                Default Operating Mode
               </Label>
               <div
-                className="grid grid-cols-2 gap-2"
+                className="grid grid-cols-2 gap-2.5"
                 role="radiogroup"
                 aria-label="Default operating mode"
               >
@@ -84,7 +102,7 @@ export function SystemSettingsView() {
                     aria-checked={config.defaultOperatingMode === mode}
                     onClick={() => setDefaultOperatingMode(mode)}
                     className={cn(
-                      "rounded-lg border px-3 py-2 text-xs font-semibold transition-colors cursor-pointer",
+                      "rounded-lg border px-3 py-2.5 text-xs font-semibold transition-colors cursor-pointer",
                       config.defaultOperatingMode === mode
                         ? "border-accent bg-elevated text-ink"
                         : "border-line bg-card text-ink-muted hover:text-ink"
@@ -96,8 +114,7 @@ export function SystemSettingsView() {
               </div>
             </div>
 
-            {/* Temperature unit */}
-            <div className="flex items-center justify-between rounded-lg border border-line bg-elevated/60 px-3.5 py-3">
+            <div className="flex items-center justify-between rounded-lg border border-line bg-elevated/60 px-4 py-3">
               <div>
                 <p className="text-xs font-semibold text-ink">
                   Temperature Display Unit
@@ -108,18 +125,38 @@ export function SystemSettingsView() {
               </div>
               <Badge variant="info">Celsius (°C)</Badge>
             </div>
+          </CardContent>
+        </Card>
 
-            {/* Demo simulation toggle */}
-            <div className="flex items-center justify-between gap-3 rounded-lg border border-line bg-elevated/60 px-3.5 py-3">
+        {/* 3. Demo Simulation */}
+        <Card>
+          <CardHeader className="flex flex-row items-start justify-between gap-2">
+            <div>
+              <CardTitle className="text-base">Demo Simulation</CardTitle>
+              <CardDescription>
+                Manage frontend telemetry simulation state
+              </CardDescription>
+            </div>
+            <Badge variant={dataSourceMode === "demo" ? "info" : "inactive"}>
+              {dataSourceMode === "demo"
+                ? isRunning
+                  ? "Running"
+                  : "Paused"
+                : "Disconnected"}
+            </Badge>
+          </CardHeader>
+
+          <CardContent className="space-y-4">
+            <div className="flex items-center justify-between gap-3 rounded-lg border border-line bg-elevated/60 px-4 py-3">
               <div>
                 <Label
                   htmlFor="demo-sim-toggle"
                   className="text-xs font-semibold text-ink cursor-pointer"
                 >
-                  Demo Simulation Mode
+                  Enable Demo Simulation
                 </Label>
                 <p className="text-[11px] text-ink-muted">
-                  Disable to preview the Hardware Disconnected state
+                  Turn off to preview the hardware disconnected state
                 </p>
               </div>
               <Switch
@@ -129,133 +166,83 @@ export function SystemSettingsView() {
                 aria-label="Toggle demo simulation mode"
               />
             </div>
-          </CardContent>
-        </Card>
 
-        {/* Interface Preferences */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Monitor aria-hidden="true" className="h-4 w-4 text-accent-secondary" />
-              <span>Interface Preferences</span>
-            </CardTitle>
-            <CardDescription>
-              Control-room theme and workspace spacing density
-            </CardDescription>
-          </CardHeader>
-
-          <CardContent className="space-y-5">
-            <div className="space-y-2">
-              <Label className="text-xs font-medium text-ink">Color Theme</Label>
-              <div
-                className="grid grid-cols-3 gap-2"
-                role="radiogroup"
-                aria-label="Theme preference"
+            <div className="flex flex-wrap items-center gap-2.5 pt-1">
+              <Button
+                variant="secondary"
+                size="sm"
+                disabled={dataSourceMode !== "demo" || !isRunning}
+                onClick={pauseSimulation}
               >
-                {themeOptions.map((option) => {
-                  const Icon = option.icon;
-                  const active = mounted && theme === option.value;
-                  return (
-                    <button
-                      key={option.value}
-                      type="button"
-                      role="radio"
-                      aria-checked={active}
-                      onClick={() => setTheme(option.value)}
-                      className={cn(
-                        "flex items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium transition-colors cursor-pointer",
-                        active
-                          ? "border-accent bg-elevated text-ink"
-                          : "border-line bg-card text-ink-muted hover:text-ink"
-                      )}
-                    >
-                      <Icon aria-hidden="true" className="h-3.5 w-3.5" />
-                      <span>{option.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <Label className="text-xs font-medium text-ink">
-                Layout Density
-              </Label>
-              <div
-                className="grid grid-cols-2 gap-2"
-                role="radiogroup"
-                aria-label="Layout density"
+                <Pause aria-hidden="true" className="h-3.5 w-3.5" />
+                <span>Pause Simulation</span>
+              </Button>
+              <Button
+                variant="secondary"
+                size="sm"
+                disabled={dataSourceMode !== "demo" || isRunning}
+                onClick={resumeSimulation}
               >
-                {(
-                  [
-                    { value: "comfortable", label: "Comfortable" },
-                    { value: "compact", label: "Compact" },
-                  ] as { value: LayoutDensity; label: string }[]
-                ).map((item) => (
-                  <button
-                    key={item.value}
-                    type="button"
-                    role="radio"
-                    aria-checked={config.layoutDensity === item.value}
-                    onClick={() => setLayoutDensity(item.value)}
-                    className={cn(
-                      "rounded-lg border px-3 py-2 text-xs font-medium transition-colors cursor-pointer",
-                      config.layoutDensity === item.value
-                        ? "border-accent bg-elevated text-ink"
-                        : "border-line bg-card text-ink-muted hover:text-ink"
-                    )}
-                  >
-                    {item.label}
-                  </button>
-                ))}
-              </div>
+                <Play aria-hidden="true" className="h-3.5 w-3.5" />
+                <span>Resume Simulation</span>
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={dataSourceMode !== "demo"}
+                onClick={resetSimulation}
+              >
+                <RotateCcw aria-hidden="true" className="h-3.5 w-3.5" />
+                <span>Reset Simulation</span>
+              </Button>
             </div>
           </CardContent>
         </Card>
       </div>
 
-      {/* Verified Hardware Scope Reference */}
+      {/* 4. Appearance */}
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Cpu aria-hidden="true" className="h-4 w-4 text-accent" />
-            <span>System Hardware Inventory (Scope Reference)</span>
+          <CardTitle className="flex items-center gap-2 text-base">
+            <Monitor
+              aria-hidden="true"
+              className="h-4 w-4 text-accent-secondary"
+            />
+            <span>Appearance</span>
           </CardTitle>
           <CardDescription>
-            Dashboard telemetry is strictly scoped to the verified physical
-            hardware bill of materials
+            Choose light mode, dark mode, or follow your system preference
           </CardDescription>
         </CardHeader>
+
         <CardContent>
-          <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Verified hardware inventory table">
-            <table className="w-full border-collapse text-left text-xs">
-              <thead>
-                <tr className="border-b border-line text-ink-muted">
-                  <th scope="col" className="py-2 pr-4 font-medium">
-                    Component
-                  </th>
-                  <th scope="col" className="py-2 pr-4 font-medium">
-                    System Role
-                  </th>
-                  <th scope="col" className="py-2 font-medium">
-                    Dashboard Telemetry Scope
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-line">
-                {VERIFIED_HARDWARE_INVENTORY.map((item) => (
-                  <tr key={item.id}>
-                    <td className="py-2.5 pr-4 font-medium text-ink">
-                      {item.name}
-                    </td>
-                    <td className="py-2.5 pr-4 text-ink-muted">{item.role}</td>
-                    <td className="py-2.5 text-ink-muted">
-                      {item.telemetryScope}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div
+            className="grid max-w-md grid-cols-3 gap-2.5"
+            role="radiogroup"
+            aria-label="Color theme preference"
+          >
+            {themeOptions.map((option) => {
+              const Icon = option.icon;
+              const active = mounted && theme === option.value;
+              return (
+                <button
+                  key={option.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  onClick={() => setTheme(option.value)}
+                  className={cn(
+                    "flex items-center justify-center gap-2 rounded-lg border px-3 py-2.5 text-xs font-medium transition-colors cursor-pointer",
+                    active
+                      ? "border-accent bg-elevated text-ink"
+                      : "border-line bg-card text-ink-muted hover:text-ink"
+                  )}
+                >
+                  <Icon aria-hidden="true" className="h-4 w-4" />
+                  <span>{option.label}</span>
+                </button>
+              );
+            })}
           </div>
         </CardContent>
       </Card>

@@ -10,25 +10,33 @@
   --color-card: var(--bg-card);
   --color-elevated: var(--bg-elevated);
   --color-accent: var(--accent-primary);
+  --color-accent-ink: var(--accent-ink);
   --color-accent-secondary: var(--accent-secondary);
   --color-ink: var(--text-primary);
   --color-ink-muted: var(--text-secondary);
   --color-line: var(--border-subtle);
+  --color-success: var(--status-success);
+  --color-warning: var(--status-warning);
+  --color-critical: var(--status-critical);
 }
 
 :root {
   color-scheme: light;
-  --bg-main: #f4f7fb;
+  --bg-main: #f5f7fa;
   --bg-sidebar: #ffffff;
   --bg-card: #ffffff;
   --bg-elevated: #f8fafc;
-  --accent-primary: #0891b2;
-  --accent-secondary: #0d9488;
+  --accent-primary: #0f766e;
+  --accent-ink: #ffffff;
+  --accent-secondary: #0891b2;
   --text-primary: #172033;
   --text-secondary: #64748b;
-  --border-subtle: #e2e8f0;
-  --scrollbar-track: #e9eef5;
-  --scrollbar-thumb: #94a3b8;
+  --border-subtle: #e8edf3;
+  --status-success: #16a34a;
+  --status-warning: #d97706;
+  --status-critical: #dc2626;
+  --scrollbar-track: #eef2f6;
+  --scrollbar-thumb: #cbd5e1;
   --target-size: 24px;
   accent-color: var(--accent-primary);
   scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
@@ -36,16 +44,20 @@
 
 .dark {
   color-scheme: dark;
-  --bg-main: #0b1120;
-  --bg-sidebar: #101827;
-  --bg-card: #151f30;
-  --bg-elevated: #1b293b;
-  --accent-primary: #22d3ee;
-  --accent-secondary: #14b8a6;
+  --bg-main: #111827;
+  --bg-sidebar: #151e2d;
+  --bg-card: #1b2636;
+  --bg-elevated: #243247;
+  --accent-primary: #2dd4bf;
+  --accent-ink: #0f172a;
+  --accent-secondary: #38bdf8;
   --text-primary: #f1f5f9;
-  --text-secondary: #94a3b8;
-  --border-subtle: rgba(148, 163, 184, 0.16);
-  --scrollbar-track: #101827;
+  --text-secondary: #9cafc3;
+  --border-subtle: #2b394b;
+  --status-success: #22c55e;
+  --status-warning: #f59e0b;
+  --status-critical: #ef4444;
+  --scrollbar-track: #151e2d;
   --scrollbar-thumb: #334155;
   accent-color: var(--accent-primary);
   scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);

@@ -8,8 +8,6 @@ export type ConnectionStatus = "simulated" | "disconnected";
 
 export type SystemCondition = "normal" | "warning" | "critical" | "disconnected";
 
-export type LayoutDensity = "comfortable" | "compact";
-
 export type AutoControlPhase =
   | "cooling_active"
   | "hysteresis_hold"
@@ -27,7 +25,6 @@ export interface SystemConfig {
   defaultOperatingMode: OperatingMode;
   temperatureUnit: "C";
   demoSimulationEnabled: boolean;
-  layoutDensity: LayoutDensity;
 }
 
 export type SystemEventType =
@@ -36,7 +33,6 @@ export type SystemEventType =
   | "motor_on"
   | "motor_off"
   | "mode_changed"
-  | "liquid_changed"
   | "sensor_unavailable"
   | "config_updated";
 

@@ -1,5 +1,4 @@
 import {
-  Droplets,
   Fan,
   LayoutDashboard,
   SlidersHorizontal,
@@ -23,7 +22,7 @@ export const NAV_ITEMS: NavItem[] = [
   },
   {
     href: "/temperature",
-    label: "Temperature Monitoring",
+    label: "Temperature",
     pageTitle: "Temperature Monitoring",
     icon: Thermometer,
   },
@@ -34,15 +33,9 @@ export const NAV_ITEMS: NavItem[] = [
     icon: Fan,
   },
   {
-    href: "/liquid-level",
-    label: "Liquid Level",
-    pageTitle: "Liquid Level Monitoring",
-    icon: Droplets,
-  },
-  {
     href: "/settings",
-    label: "System Settings",
-    pageTitle: "System Settings",
+    label: "Settings",
+    pageTitle: "Settings",
     icon: SlidersHorizontal,
   },
 ];

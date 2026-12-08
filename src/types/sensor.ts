@@ -1,16 +1,13 @@
 export type SensorAvailability = "simulated" | "unavailable" | "disconnected";
 
-export type LiquidDetectionState = "detected" | "not_detected" | "unavailable";
-
 export type TemperatureStatus = "NORMAL" | "WARNING" | "HIGH" | "UNAVAILABLE";
 
 export type HumidityStatus = "NORMAL" | "ELEVATED" | "LOW" | "UNAVAILABLE";
 
-export type TemperatureTrend = "rising" | "falling" | "steady";
+export type ReadingTrend = "rising" | "falling" | "steady";
 
 export interface SensorAvailabilityMap {
   dht11: SensorAvailability;
-  opticalLiquidSensor: SensorAvailability;
   motorDriver: SensorAvailability;
 }
 
@@ -18,14 +15,11 @@ export interface SensorAvailabilityMap {
  * Unified telemetry snapshot interface prepared for future ESP32-S2 integration.
  * Hardware mapping:
  * - temperatureC, humidityPercent: DHT11 sensor
- * - liquidDetected: Optical Liquid Level Sensor (binary detection only)
  * - motorOn, commandedPwmPercent: Commanded output via L298N Motor Driver to 12V DC Gear Motor
  */
 export interface TelemetryReading {
   temperatureC: number | null;
   humidityPercent: number | null;
-  liquidDetected: boolean | null;
-  liquidState: LiquidDetectionState;
   motorOn: boolean;
   commandedPwmPercent: number;
   operatingMode: "AUTO" | "MANUAL";

@@ -16,9 +16,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "SMART FAN — IoT Thermal & Motor Monitoring Dashboard",
+  title: "SMART FAN — Automatic Fan Monitoring & Control",
   description:
-    "Industrial IoT monitoring dashboard for the ESP32-S2 Temperature-Controlled Automatic Fan System (Frontend Demonstration Mode).",
+    "Industrial IoT dashboard for the ESP32-S2 Temperature-Controlled Automatic Fan System.",
   other: {
     "color-scheme": "light dark",
   },
@@ -44,7 +44,7 @@ export default function RootLayout({
       <body className="min-h-full bg-main text-ink">
         <ThemeProvider
           attribute="class"
-          defaultTheme="dark"
+          defaultTheme="light"
           enableSystem
           disableTransitionOnChange={false}
         >

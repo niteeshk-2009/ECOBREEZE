@@ -2,26 +2,25 @@
 
 An industrial IoT monitoring and control interface for an **ESP32-S2 Temperature-Controlled Automatic Fan System**.
 
-> **Current Development Status: Frontend Demo (`DEMO MODE — SIMULATED SENSOR DATA`)**
+> **Current Development Status: Frontend Demo (`DEMO`)**
 >
-> Physical hardware is not connected yet. All telemetry, charts, threshold transitions, and motor PWM commands run through a deterministic frontend simulation layer designed to mirror the exact capabilities of the target hardware without fabricating unsupported metrics.
+> Physical ESP32-S2 hardware is not connected yet. Telemetry, temperature/humidity trends, threshold hysteresis transitions, and commanded PWM outputs run through a deterministic frontend simulation layer.
 
 ---
 
 ## Hardware Component List
 
-The dashboard is strictly scoped to the verified project bill of materials:
+The dashboard is strictly scoped to the verified project hardware:
 
 1. **ESP32-S2 Development Board** — Main controller & future telemetry host
 2. **DHT11 Temperature and Humidity Sensor** — Ambient temperature (°C) and relative humidity (%)
-3. **Optical Liquid Level Sensor** — Discrete point detection (`Liquid Detected` / `Not Detected`)
-4. **12V DC Gear Motor** — Cooling fan actuator (no RPM/tachometer sensor)
-5. **L298N Motor Driver** — Motor switching and commanded PWM drive stage
-6. **Relay Module** — Available switching component (wiring/application deferred to hardware integration)
-7. **Breadboard** — Prototyping interconnect platform
-8. **Mini Solar Panel** — Available power component (no voltage/current measurement hardware)
-9. **Jumper Wires (M-M, F-F, M-F)** — Signal and power routing
-10. **Multimeter** — Manual electrical testing (not dashboard telemetry)
+3. **DC Gear Motor 12V** — Primary cooling fan actuator (no RPM/tachometer sensor)
+4. **L298N Motor Driver** — Motor switching and commanded PWM drive stage
+5. **Relay Module** — Available switching component
+6. **Breadboard** — Prototyping interconnect platform
+7. **Mini Solar Panel** — Available power component (no voltage/current telemetry hardware)
+8. **Multimeter** — Manual electrical testing (not dashboard telemetry)
+9. **Jumper Wires** — Signal and power routing
 
 ---
 
@@ -30,11 +29,11 @@ The dashboard is strictly scoped to the verified project bill of materials:
 - **Framework:** Next.js (App Router)
 - **Language:** TypeScript
 - **Styling:** Tailwind CSS v4
-- **UI Primitives:** shadcn/ui-style accessible components (Radix UI + CVA)
+- **UI Primitives:** shadcn/ui-style components (Radix UI + CVA)
 - **Icons:** Lucide React
 - **Charts:** Recharts
 - **Animations:** Framer Motion + reduced-motion-safe CSS transitions
-- **Theme Management:** `next-themes` (Dark & Light control-room palettes)
+- **Theme Management:** `next-themes` (Light primary theme + Dark theme)
 - **Deployment Target:** Vercel
 - **Version Control:** GitHub
 
@@ -42,14 +41,10 @@ The dashboard is strictly scoped to the verified project bill of materials:
 
 ## Features
 
-- **System Overview (`/`):** Live system operating mode (`AUTO` / `MANUAL`), connection status (`Simulated` / `Disconnected`), motor status, system condition indicator, 4 sensor monitoring cards, temperature & humidity history charts (`1h` / `6h` / `24h`), fan operation panel, and recent system event log.
-- **Temperature Monitoring (`/temperature`):** High-visibility DHT11 temperature & humidity readouts, `NORMAL / WARNING / HIGH` classification, dedicated temperature & humidity charts, and configurable hysteresis thresholds.
-- **Fan Control (`/fan-control`):**
-  - **AUTO Mode:** Hysteresis regulation (`>= activation` turns motor ON; `<= deactivation` turns motor OFF; deadband retains previous state).
-  - **MANUAL Mode:** Direct ON/OFF switch and `0%–100%` commanded PWM output slider with clear manual-override notice.
-- **Liquid Level Monitoring (`/liquid-level`):** Discrete two-state optical liquid-level indicator (`Liquid Detected` / `Not Detected`), sensor availability, last state-change timestamp, and filtered detection event log.
-- **System Settings (`/settings`):** Threshold validation (`deactivation < activation`), default operating mode, Demo vs. Hardware Disconnected preview toggle, theme selector, layout density (`Comfortable` / `Compact`), and hardware scope reference.
-- **Simulation Controls:** Pause, Resume, and Reset demonstration values directly from the top navigation bar.
+- **Overview (`/`):** System status summary (`AUTO`/`MANUAL`, hardware status, motor ON/OFF, system condition), 3 balanced sensor cards (Temperature, Humidity, Motor Status), `1h`/`6h`/`24h` temperature history chart with activation/deactivation reference lines, compact fan operation summary, and recent system events.
+- **Temperature (`/temperature`):** Live DHT11 temperature & humidity readings, `NORMAL / WARNING / HIGH` classification, accessible hysteresis threshold configuration, and side-by-side temperature and humidity trend charts.
+- **Fan Control (`/fan-control`):** Clearly separated **AUTO** (temperature hysteresis regulation) and **MANUAL** (ON/OFF switch and `0%–100%` commanded PWM override) controls with live motor summary.
+- **Settings (`/settings`):** Temperature threshold configuration with validation, default operating mode & Celsius display preferences, Demo Simulation controls (enable/disable, Pause, Resume, Reset), and Light/Dark/System theme selection.
 
 ---
 
@@ -62,9 +57,10 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-To run lint and production build checks locally:
+To run verification checks:
 
 ```bash
+npx tsc --noEmit
 npm run lint
 npm run build
 ```
@@ -76,7 +72,7 @@ npm run build
 ```bash
 git init
 git add .
-git commit -m "Initial commit: Smart Fan IoT monitoring dashboard"
+git commit -m "SMART FAN dashboard"
 git branch -M main
 git remote add origin https://github.com/<your-username>/smart-fan-dashboard.git
 git push -u origin main
@@ -88,15 +84,15 @@ git push -u origin main
 
 1. Push this repository to GitHub.
 2. Import the repository in [Vercel](https://vercel.com/new).
-3. Keep the default **Next.js** framework preset (no custom environment variables or backend databases required at this stage).
-4. Click **Deploy** and verify the live deployment URL.
+3. Keep the default **Next.js** framework preset.
+4. Deploy and verify the live URL.
 
 ---
 
 ## Future ESP32-S2 Integration Roadmap
 
-The frontend cleanly isolates telemetry types (`src/types/sensor.ts`, `src/types/system.ts`), control logic (`src/lib/control-logic.ts`), simulation (`src/lib/simulation.ts`), and the data source contract (`TelemetryProvider` in `src/lib/hardware-provider.ts`):
+The frontend isolates telemetry contracts (`src/types/sensor.ts`, `src/types/system.ts`), hysteresis control logic (`src/lib/control-logic.ts`), simulation (`src/lib/simulation.ts`), and the data provider interface (`TelemetryProvider` in `src/lib/hardware-provider.ts`):
 
-1. **Firmware Telemetry Schema:** Implement ESP32-S2 firmware reading DHT11, optical liquid-level GPIO, and L298N PWM state matching the `TelemetryReading` TypeScript contract.
-2. **Transport Implementation:** Replace `Esp32HardwareProviderStub` with an authenticated HTTP/WebSocket/MQTT client connected to the ESP32-S2 telemetry endpoint.
-3. **Calibration & Safety:** Validate optical sensor logic polarity, relay module wiring, and hardware PWM deadbands on the bench using the multimeter before enabling remote actuation.
+1. **Firmware Telemetry Schema:** Implement ESP32-S2 firmware reporting DHT11 readings and L298N commanded PWM state matching `TelemetryReading`.
+2. **Transport Layer:** Replace `Esp32HardwareProviderStub` with an authenticated HTTP/WebSocket transport once hardware is online.
+3. **Bench Calibration:** Verify motor start duty cycles and threshold hysteresis margins with the multimeter prior to connecting live loads.

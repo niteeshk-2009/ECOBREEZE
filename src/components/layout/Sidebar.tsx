@@ -1,11 +1,10 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, Cpu, Fan, X } from "lucide-react";
+import { ChevronLeft, Cpu, Fan, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 import { NAV_ITEMS } from "@/components/layout/nav-items";
-import { useSimulation } from "@/hooks/useSimulation";
 import { cn } from "@/lib/utils";
 
 interface SidebarProps {
@@ -22,7 +21,6 @@ export function Sidebar({
   onCloseMobile,
 }: SidebarProps) {
   const pathname = usePathname();
-  const { providerStatus, dataSourceMode } = useSimulation();
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -34,7 +32,7 @@ export function Sidebar({
   }, [mobileOpen, onCloseMobile]);
 
   const renderNavLinks = (isCollapsed: boolean) => (
-    <nav aria-label="Primary" className="flex-1 px-3 py-4">
+    <nav aria-label="Primary" className="flex-1 px-2.5 py-4">
       <ul className="space-y-1">
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
@@ -47,23 +45,23 @@ export function Sidebar({
                 aria-current={isActive ? "page" : undefined}
                 title={isCollapsed ? item.label : undefined}
                 className={cn(
-                  "group relative flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+                  "group relative flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
                   isActive
-                    ? "bg-elevated text-ink border border-line"
-                    : "text-ink-muted hover:bg-elevated/60 hover:text-ink border border-transparent",
+                    ? "bg-elevated text-ink"
+                    : "text-ink-muted hover:bg-elevated/60 hover:text-ink",
                   isCollapsed && "justify-center px-2"
                 )}
               >
                 {isActive && (
                   <span
                     aria-hidden="true"
-                    className="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-accent"
+                    className="absolute left-0 top-2 bottom-2 w-0.5 rounded-r-full bg-accent"
                   />
                 )}
                 <Icon
                   aria-hidden="true"
                   className={cn(
-                    "h-4.5 w-4.5 shrink-0 transition-colors",
+                    "h-4 w-4 shrink-0 transition-colors",
                     isActive
                       ? "text-accent"
                       : "text-ink-muted group-hover:text-ink"
@@ -80,29 +78,20 @@ export function Sidebar({
     </nav>
   );
 
-  const renderControllerFooter = (isCollapsed: boolean) => (
+  const renderFooter = (isCollapsed: boolean) => (
     <div className="border-t border-line p-3">
       <div
         className={cn(
-          "flex items-center gap-2.5 rounded-lg border border-line bg-elevated/70 px-3 py-2.5",
-          isCollapsed && "justify-center px-2"
+          "flex items-center gap-2.5 rounded-lg bg-elevated px-2.5 py-2",
+          isCollapsed && "justify-center px-1.5"
         )}
+        title={isCollapsed ? "ESP32-S2: Disconnected" : undefined}
       >
-        <Cpu
-          aria-hidden="true"
-          className={cn(
-            "h-4 w-4 shrink-0",
-            dataSourceMode === "demo" ? "text-accent" : "text-ink-muted"
-          )}
-        />
+        <Cpu aria-hidden="true" className="h-4 w-4 shrink-0 text-ink-muted" />
         {!isCollapsed && (
           <div className="min-w-0 flex-1">
-            <p className="truncate text-xs font-medium text-ink">
-              ESP32-S2 Target
-            </p>
-            <p className="truncate text-[11px] text-ink-muted">
-              {providerStatus.statusLabel}
-            </p>
+            <p className="truncate text-xs font-medium text-ink">ESP32-S2</p>
+            <p className="truncate text-[11px] text-ink-muted">Disconnected</p>
           </div>
         )}
       </div>
@@ -116,12 +105,12 @@ export function Sidebar({
         aria-label="Sidebar navigation"
         className={cn(
           "hidden lg:flex lg:flex-col lg:shrink-0 border-r border-line bg-sidebar transition-[width] duration-200 ease-out",
-          collapsed ? "lg:w-[76px]" : "lg:w-64"
+          collapsed ? "lg:w-[68px]" : "lg:w-60"
         )}
       >
         <div
           className={cn(
-            "flex h-16 items-center border-b border-line px-4",
+            "flex h-14 items-center border-b border-line px-3.5",
             collapsed ? "justify-center" : "justify-between"
           )}
         >
@@ -130,16 +119,16 @@ export function Sidebar({
             className="flex items-center gap-2.5 rounded-md py-1"
             aria-label="SMART FAN Home"
           >
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-line bg-elevated text-accent">
-              <Fan aria-hidden="true" className="h-4.5 w-4.5" />
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent/10 text-accent border border-accent/20">
+              <Fan aria-hidden="true" className="h-4 w-4" />
             </div>
             {!collapsed && (
-              <div className="leading-tight">
-                <span className="block text-sm font-semibold tracking-wider text-ink">
+              <div className="leading-none">
+                <span className="block text-sm font-semibold tracking-wide text-ink">
                   SMART FAN
                 </span>
-                <span className="block text-[10px] font-medium uppercase tracking-widest text-ink-muted">
-                  Thermal Control
+                <span className="mt-1 block text-[10px] font-medium uppercase tracking-wider text-ink-muted">
+                  IoT Monitor
                 </span>
               </div>
             )}
@@ -150,28 +139,15 @@ export function Sidebar({
               type="button"
               onClick={onToggleCollapse}
               aria-label="Collapse sidebar"
-              className="flex h-8 w-8 items-center justify-center rounded-md text-ink-muted hover:bg-elevated hover:text-ink transition-colors cursor-pointer"
+              className="flex h-7 w-7 items-center justify-center rounded-md text-ink-muted hover:bg-elevated hover:text-ink transition-colors cursor-pointer"
             >
               <ChevronLeft aria-hidden="true" className="h-4 w-4" />
             </button>
           )}
         </div>
 
-        {collapsed && (
-          <div className="flex justify-center pt-3">
-            <button
-              type="button"
-              onClick={onToggleCollapse}
-              aria-label="Expand sidebar"
-              className="flex h-8 w-8 items-center justify-center rounded-md border border-line bg-elevated text-ink-muted hover:text-ink transition-colors cursor-pointer"
-            >
-              <ChevronRight aria-hidden="true" className="h-4 w-4" />
-            </button>
-          </div>
-        )}
-
         {renderNavLinks(collapsed)}
-        {renderControllerFooter(collapsed)}
+        {renderFooter(collapsed)}
       </aside>
 
       {/* Mobile slide-over drawer */}
@@ -183,26 +159,26 @@ export function Sidebar({
           aria-label="Navigation menu"
         >
           <div
-            className="fixed inset-0 bg-slate-950/60 backdrop-blur-[1px]"
+            className="fixed inset-0 bg-slate-950/50 backdrop-blur-[1px]"
             onClick={onCloseMobile}
             aria-hidden="true"
           />
-          <aside className="relative z-10 flex w-72 max-w-[85vw] flex-col border-r border-line bg-sidebar shadow-xl">
-            <div className="flex h-16 items-center justify-between border-b border-line px-4">
+          <aside className="relative z-10 flex w-64 max-w-[82vw] flex-col border-r border-line bg-sidebar shadow-lg">
+            <div className="flex h-14 items-center justify-between border-b border-line px-4">
               <Link
                 href="/"
                 onClick={onCloseMobile}
                 className="flex items-center gap-2.5"
               >
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-elevated text-accent">
-                  <Fan aria-hidden="true" className="h-4.5 w-4.5" />
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent/10 text-accent border border-accent/20">
+                  <Fan aria-hidden="true" className="h-4 w-4" />
                 </div>
-                <div className="leading-tight">
-                  <span className="block text-sm font-semibold tracking-wider text-ink">
+                <div className="leading-none">
+                  <span className="block text-sm font-semibold tracking-wide text-ink">
                     SMART FAN
                   </span>
-                  <span className="block text-[10px] font-medium uppercase tracking-widest text-ink-muted">
-                    Thermal Control
+                  <span className="mt-1 block text-[10px] font-medium uppercase tracking-wider text-ink-muted">
+                    IoT Monitor
                   </span>
                 </div>
               </Link>
@@ -210,13 +186,13 @@ export function Sidebar({
                 type="button"
                 onClick={onCloseMobile}
                 aria-label="Close navigation menu"
-                className="flex h-9 w-9 items-center justify-center rounded-lg text-ink-muted hover:bg-elevated hover:text-ink cursor-pointer"
+                className="flex h-8 w-8 items-center justify-center rounded-lg text-ink-muted hover:bg-elevated hover:text-ink cursor-pointer"
               >
-                <X aria-hidden="true" className="h-4.5 w-4.5" />
+                <X aria-hidden="true" className="h-4 w-4" />
               </button>
             </div>
             {renderNavLinks(false)}
-            {renderControllerFooter(false)}
+            {renderFooter(false)}
           </aside>
         </div>
       )}
