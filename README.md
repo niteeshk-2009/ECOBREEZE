@@ -70,30 +70,34 @@ npm run build
 
 ## GitHub Setup
 
+Repository: `https://github.com/niteeshk-2009/ECOBREEZE`
+
 ```bash
-git init
-git add .
-git commit -m "ECOBREEZE smart cooling dashboard"
+git remote add origin https://github.com/niteeshk-2009/ECOBREEZE.git
 git branch -M main
-git remote add origin https://github.com/<your-username>/ecobreeze-dashboard.git
 git push -u origin main
 ```
 
 ---
 
-## Vercel Deployment
+## Vercel Deployment & Environment Variables
 
-1. Push this repository to GitHub.
-2. Import the repository in [Vercel](https://vercel.com/new).
-3. Keep the default **Next.js** framework preset.
-4. Deploy and verify the live URL.
+1. Import `niteeshk-2009/ECOBREEZE` in [Vercel](https://vercel.com/new).
+2. Keep the default **Next.js** framework preset (`npm run build`).
+3. Optional environment variables (see `.env.example`):
+   - `NEXT_PUBLIC_APP_URL` — Deployed URL (e.g. `https://ecobreeze.app`)
+   - `NEXT_PUBLIC_ESP32_TELEMETRY_URL` — Future external HTTPS/WSS telemetry endpoint
+   - `ESP32_GATEWAY_TOKEN` — Optional server-side token for an authenticated hardware gateway
+4. Deploy and verify `/`, `/temperature`, `/fan-control`, `/fan-history`, and `/settings`.
+5. To attach `ecobreeze.app`, add the domain in **Vercel Project → Settings → Domains** and configure the DNS records (`A` / `CNAME`) provided by Vercel (`.app` enforces HTTPS via HSTS preload).
 
 ---
 
-## Future ESP32-S2 Integration Roadmap
+## Future ESP32-S2 Integration & Vercel Architecture
 
-The frontend isolates telemetry contracts (`src/types/sensor.ts`, `src/types/system.ts`), hysteresis control logic (`src/lib/control-logic.ts`), simulation (`src/lib/simulation.ts`), and the data provider interface (`TelemetryProvider` in `src/lib/hardware-provider.ts`):
+Because Vercel hosts the web application on cloud serverless/edge infrastructure, Vercel **cannot** directly communicate with an ESP32-S2 over local USB/UART serial or a private LAN IP (`192.168.x.x`). When transitioning from the current frontend-only phase to live hardware:
 
-1. **Firmware Telemetry Schema:** Implement ESP32-S2 firmware reporting DHT11 readings and L298N commanded PWM state matching `TelemetryReading`.
-2. **Transport Layer:** Replace `Esp32HardwareProviderStub` with an authenticated telemetry transport once hardware wiring and electrical validation are finalized.
-3. **Bench Calibration:** Verify motor start duty cycles and threshold hysteresis margins with the multimeter prior to connecting live loads.
+1. **External Hardware Gateway:** Have the ESP32-S2 publish telemetry and receive fan commands through an external, TLS-encrypted HTTPS/WSS API or cloud broker reachable over the public internet.
+2. **Firmware Telemetry Schema:** Match the `TelemetryReading` and `FanOperationCycle` TypeScript contracts in `src/types/sensor.ts` and `src/types/history.ts`.
+3. **Provider Replacement:** Replace `Esp32HardwareProviderStub` (`src/lib/hardware-provider.ts`) and `LocalStorageFanHistoryProvider` (`src/lib/fan-history-store.ts`) with API-backed implementations using environment variables (`NEXT_PUBLIC_ESP32_TELEMETRY_URL`, `ESP32_GATEWAY_TOKEN`).
+4. **Bench Calibration:** Verify motor start duty cycles and threshold hysteresis margins with the multimeter prior to connecting live loads.
