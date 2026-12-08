@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Fan } from "lucide-react";
+import { ChevronRight, Fan } from "lucide-react";
 import Link from "next/link";
 import type React from "react";
 import { Badge } from "@/components/ui/badge";
@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
@@ -45,12 +44,9 @@ export function MotorStatus({ showControlLink = true }: MotorStatusProps) {
   };
 
   return (
-    <Card className="flex h-full flex-col justify-between">
-      <CardHeader className="flex flex-row items-start justify-between gap-2">
-        <div>
-          <CardTitle className="text-base">Fan Operation</CardTitle>
-          <CardDescription>Control summary &amp; thresholds</CardDescription>
-        </div>
+    <Card className="flex flex-col justify-between">
+      <CardHeader className="flex flex-row items-center justify-between gap-2 pb-2">
+        <CardTitle className="text-base">Fan Operation</CardTitle>
         <Badge
           variant={
             isDisconnected
@@ -64,26 +60,26 @@ export function MotorStatus({ showControlLink = true }: MotorStatusProps) {
         </Badge>
       </CardHeader>
 
-      <CardContent className="flex flex-1 flex-col justify-between gap-4">
+      <CardContent className="space-y-4">
         <div
           className={cn(
-            "bg-gradient-surface flex items-center gap-3.5 rounded-xl border p-4 transition-colors",
+            "flex items-center gap-3.5 rounded-xl border p-3.5 transition-colors",
             motorActive
-              ? "border-[#3563FF]/40 dark:border-[#397BFF]/45 dark:shadow-[0_0_20px_rgba(40,117,255,0.18)]"
-              : "border-line"
+              ? "border-[var(--accent-primary)]/45 bg-card-secondary"
+              : "border-line bg-card-secondary"
           )}
         >
           <div
             className={cn(
-              "flex h-12 w-12 shrink-0 items-center justify-center rounded-full border transition-all",
+              "flex h-11 w-11 shrink-0 items-center justify-center rounded-full border transition-all",
               motorActive
-                ? "border-transparent bg-gradient-brand text-white shadow-[0_4px_18px_rgba(40,117,255,0.45)]"
-                : "border-line bg-card text-ink-muted"
+                ? "bg-nav-active border-transparent text-white shadow-[0_4px_14px_rgba(21,159,239,0.35)]"
+                : "border-line bg-card text-accent"
             )}
             aria-hidden="true"
           >
             <Fan
-              className={cn("h-6 w-6", motorActive && "fan-rotor-spinning")}
+              className={cn("h-5.5 w-5.5", motorActive && "fan-rotor-spinning")}
               style={
                 motorActive
                   ? ({
@@ -95,14 +91,14 @@ export function MotorStatus({ showControlLink = true }: MotorStatusProps) {
           </div>
 
           <div className="min-w-0 flex-1 space-y-1.5">
-            <div className="flex items-baseline justify-between gap-2">
-              <span className="text-xs text-ink-muted">Commanded PWM</span>
-              <span className="text-base font-semibold text-ink tabular-nums">
+            <div className="flex items-baseline justify-between gap-2 text-xs">
+              <span className="text-ink-muted">Commanded PWM</span>
+              <span className="font-semibold text-ink tabular-nums">
                 {pwm}%
               </span>
             </div>
             <div
-              className="h-2 w-full overflow-hidden rounded-full bg-[#E1E9F5] dark:bg-[#070D1B]"
+              className="h-2 w-full overflow-hidden rounded-full bg-elevated"
               role="progressbar"
               aria-label="Commanded motor PWM output percentage"
               aria-valuemin={0}
@@ -112,7 +108,7 @@ export function MotorStatus({ showControlLink = true }: MotorStatusProps) {
               <div
                 className={cn(
                   "h-full rounded-full transition-[width] duration-300",
-                  motorActive ? "bg-gradient-brand" : "bg-ink-subtle/40"
+                  motorActive ? "bg-nav-active" : "bg-ink-muted/35"
                 )}
                 style={{ width: `${pwm}%` }}
               />
@@ -123,35 +119,29 @@ export function MotorStatus({ showControlLink = true }: MotorStatusProps) {
           </div>
         </div>
 
-        <dl className="divide-y divide-line rounded-xl border border-line bg-card-secondary/80 text-xs">
-          <div className="flex items-center justify-between px-3.5 py-2.5">
-            <dt className="text-ink-muted">Operating Mode</dt>
-            <dd className="font-semibold text-ink">
+        <dl className="grid grid-cols-2 gap-2.5 text-xs">
+          <div className="rounded-xl border border-line bg-card-secondary px-3 py-2">
+            <dt className="text-ink-muted">Mode</dt>
+            <dd className="mt-0.5 font-semibold text-ink">
               {operatingMode}{" "}
               <span className="font-normal text-ink-muted">
-                ({isDisconnected ? "Disconnected" : phaseLabel[autoControlPhase]})
+                ({isDisconnected ? "Offline" : phaseLabel[autoControlPhase]})
               </span>
             </dd>
           </div>
-          <div className="flex items-center justify-between px-3.5 py-2.5">
-            <dt className="text-ink-muted">Activation Threshold</dt>
-            <dd className="font-semibold text-ink tabular-nums">
-              {thresholds.activationTempC.toFixed(1)} °C
-            </dd>
-          </div>
-          <div className="flex items-center justify-between px-3.5 py-2.5">
-            <dt className="text-ink-muted">Deactivation Threshold</dt>
-            <dd className="font-semibold text-ink tabular-nums">
-              {thresholds.deactivationTempC.toFixed(1)} °C
+          <div className="rounded-xl border border-line bg-card-secondary px-3 py-2">
+            <dt className="text-ink-muted">Thresholds</dt>
+            <dd className="mt-0.5 font-semibold text-ink tabular-nums">
+              {thresholds.deactivationTempC}° / {thresholds.activationTempC}°C
             </dd>
           </div>
         </dl>
 
         {showControlLink && (
-          <Button asChild variant="outline" size="sm" className="w-full">
+          <Button asChild variant="outline" size="sm" className="w-full justify-between">
             <Link href="/fan-control">
-              <span>Manage Fan Control</span>
-              <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
+              <span>Open Fan Control</span>
+              <ChevronRight aria-hidden="true" className="h-4 w-4" />
             </Link>
           </Button>
         )}

@@ -47,7 +47,7 @@ export default function RootLayout({
       <body className="min-h-full bg-main text-ink">
         <ThemeProvider
           attribute="class"
-          defaultTheme="dark"
+          defaultTheme="light"
           enableSystem
           disableTransitionOnChange={false}
         >

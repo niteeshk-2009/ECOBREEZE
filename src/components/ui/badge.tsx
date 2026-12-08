@@ -9,17 +9,17 @@ const badgeVariants = cva(
       variant: {
         default: "border-line bg-elevated text-ink",
         brand:
-          "border-transparent bg-gradient-brand text-white shadow-[0_2px_12px_rgba(40,117,255,0.34)]",
+          "border-transparent bg-nav-active text-white shadow-[0_2px_10px_rgba(21,159,239,0.28)]",
         normal:
-          "border-[#3563FF]/25 bg-[#3563FF]/10 text-[#3563FF] dark:border-[#397BFF]/40 dark:bg-[#397BFF]/18 dark:text-[#65A9FF]",
+          "border-[var(--status-success)]/30 bg-[var(--status-success)]/12 text-[var(--status-success)]",
         warning:
-          "border-[#D97706]/30 bg-[#D97706]/10 text-[#B45309] dark:border-[#F59E0B]/35 dark:bg-[#F59E0B]/15 dark:text-[#FBBF24]",
+          "border-[var(--status-warning)]/30 bg-[var(--status-warning)]/12 text-[#B45309] dark:text-[var(--status-warning)]",
         critical:
-          "border-[#DC2626]/30 bg-[#DC2626]/10 text-[#DC2626] dark:border-[#F43F5E]/35 dark:bg-[#F43F5E]/15 dark:text-[#FB7185]",
+          "border-[var(--status-error)]/30 bg-[var(--status-error)]/12 text-[var(--status-error)]",
         inactive:
           "border-line bg-card-secondary text-ink-muted",
         info:
-          "border-[#36A9F5]/30 bg-[#36A9F5]/12 text-[#168DCB] dark:border-[#39B8FF]/35 dark:bg-[#39B8FF]/15 dark:text-[#39B8FF]",
+          "border-[var(--accent-primary)]/30 bg-[var(--accent-primary)]/12 text-[var(--accent-primary)] dark:text-[var(--accent-bright)]",
       },
     },
     defaultVariants: {

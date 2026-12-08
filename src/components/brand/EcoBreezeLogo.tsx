@@ -5,7 +5,7 @@ interface EcoBreezeLogoProps {
 }
 
 /**
- * Minimal ECOBREEZE airflow mark.
+ * Minimal ECOBREEZE airflow mark matching the blue reference identity.
  */
 export function EcoBreezeLogo({ className }: EcoBreezeLogoProps) {
   return (
@@ -16,24 +16,22 @@ export function EcoBreezeLogo({ className }: EcoBreezeLogoProps) {
       className={cn("h-5 w-5", className)}
     >
       <path
-        d="M4.5 11.5H17.5C19.433 11.5 21 9.933 21 8C21 6.067 19.433 4.5 17.5 4.5C15.95 4.5 14.635 5.507 14.175 6.9"
+        d="M4 10.5H17.5C19.433 10.5 21 8.933 21 7C21 5.067 19.433 3.5 17.5 3.5C15.95 3.5 14.635 4.507 14.175 5.9"
         stroke="var(--accent-primary)"
         strokeWidth="2.1"
         strokeLinecap="round"
       />
       <path
-        d="M4.5 16.5H20.5C22.433 16.5 24 18.067 24 20C24 21.933 22.433 23.5 20.5 23.5C18.95 23.5 17.635 22.493 17.175 21.1"
+        d="M4 14.5H22C23.657 14.5 25 15.843 25 17.5C25 19.157 23.657 20.5 22 20.5"
+        stroke="var(--accent-bright)"
+        strokeWidth="2.1"
+        strokeLinecap="round"
+      />
+      <path
+        d="M6.5 18.5H17.5C19.157 18.5 20.5 19.843 20.5 21.5C20.5 23.157 19.157 24.5 17.5 24.5C16.1 24.5 14.95 23.55 14.6 22.25"
         stroke="var(--accent-secondary)"
-        strokeWidth="2.1"
+        strokeWidth="2"
         strokeLinecap="round"
-      />
-      <path
-        d="M6.5 14H13.5C13.5 14 11.75 10.75 9 10.75C7.15 10.75 5.95 12.1 6.5 14Z"
-        fill="var(--accent-primary)"
-        fillOpacity="0.22"
-        stroke="var(--accent-primary)"
-        strokeWidth="1.4"
-        strokeLinejoin="round"
       />
     </svg>
   );

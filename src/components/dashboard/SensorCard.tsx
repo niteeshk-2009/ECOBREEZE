@@ -26,12 +26,12 @@ const ICON_TONE_CLASSES: Record<
   NonNullable<SensorCardProps["accentTone"]>,
   string
 > = {
-  blue: "text-[#3563FF] dark:text-[#65A9FF] bg-[#3563FF]/10 dark:bg-[#397BFF]/18 border-[#3563FF]/20 dark:border-[#397BFF]/35",
-  cyan: "text-[#2499E8] dark:text-[#39B8FF] bg-[#36A9F5]/12 dark:bg-[#39B8FF]/16 border-[#36A9F5]/25 dark:border-[#39B8FF]/35",
+  blue: "text-[var(--accent-primary)] dark:text-[var(--accent-bright)] bg-[var(--accent-primary)]/12 border-[var(--accent-primary)]/25",
+  cyan: "text-[var(--accent-primary)] dark:text-[var(--accent-secondary)] bg-[var(--accent-secondary)]/14 border-[var(--accent-secondary)]/28",
   amber:
-    "text-[#D97706] dark:text-[#FBBF24] bg-[#D97706]/10 dark:bg-[#F59E0B]/15 border-[#D97706]/25 dark:border-[#F59E0B]/35",
+    "text-[#D97706] dark:text-[var(--status-warning)] bg-[var(--status-warning)]/12 border-[var(--status-warning)]/30",
   critical:
-    "text-[#DC2626] dark:text-[#FB7185] bg-[#DC2626]/10 dark:bg-[#F43F5E]/15 border-[#DC2626]/25 dark:border-[#F43F5E]/35",
+    "text-[var(--status-error)] bg-[var(--status-error)]/12 border-[var(--status-error)]/30",
   neutral: "text-ink-muted bg-card-secondary border-line",
 };
 
@@ -46,7 +46,7 @@ function CardWatermark({
         viewBox="0 0 96 96"
         fill="none"
         aria-hidden="true"
-        className="pointer-events-none absolute right-2 bottom-7 h-24 w-24 text-[#3563FF] opacity-[0.06] dark:text-[#39B8FF] dark:opacity-[0.08]"
+        className="pointer-events-none absolute right-2 bottom-6 h-24 w-24 text-[var(--accent-primary)] opacity-[0.07] dark:text-[var(--accent-bright)] dark:opacity-[0.09]"
       >
         <path
           d="M48 16v42m0 0a12 12 0 1 0 0 24 12 12 0 0 0 0-24Zm-8-30h16m-16 12h12"
@@ -70,7 +70,7 @@ function CardWatermark({
         viewBox="0 0 96 96"
         fill="none"
         aria-hidden="true"
-        className="pointer-events-none absolute right-2 bottom-7 h-24 w-24 text-[#2499E8] opacity-[0.065] dark:text-[#39B8FF] dark:opacity-[0.085]"
+        className="pointer-events-none absolute right-2 bottom-6 h-24 w-24 text-[var(--accent-primary)] opacity-[0.07] dark:text-[var(--accent-bright)] dark:opacity-[0.09]"
       >
         <path
           d="M48 14C48 14 24 41 24 58a24 24 0 0 0 48 0C72 41 48 14 48 14Z"
@@ -93,7 +93,7 @@ function CardWatermark({
       viewBox="0 0 96 96"
       fill="none"
       aria-hidden="true"
-      className="pointer-events-none absolute right-2 bottom-7 h-24 w-24 text-[#3563FF] opacity-[0.06] dark:text-[#397BFF] dark:opacity-[0.08]"
+      className="pointer-events-none absolute right-2 bottom-6 h-24 w-24 text-[var(--accent-primary)] opacity-[0.07] dark:text-[var(--accent-bright)] dark:opacity-[0.09]"
     >
       <circle cx="48" cy="48" r="10" stroke="currentColor" strokeWidth="4.5" />
       <path
@@ -129,9 +129,9 @@ export function SensorCard({
     >
       <Card
         className={cn(
-          "relative h-full overflow-hidden hover:border-[#3563FF]/40 dark:hover:border-[#397BFF]/50 dark:hover:shadow-[inset_0_1px_0_rgba(57,184,255,0.14),0_14px_34px_rgba(4,8,20,0.58)]",
+          "relative h-full overflow-hidden hover:border-[var(--accent-primary)]/45",
           activeGlow &&
-            "border-[#3563FF]/45 dark:border-[#397BFF]/55 dark:shadow-[inset_0_1px_0_rgba(57,184,255,0.18),0_0_24px_rgba(57,123,255,0.2)]"
+            "border-[var(--accent-primary)]/50 dark:shadow-[inset_0_1px_0_rgba(34,184,240,0.16),0_0_20px_rgba(22,142,234,0.16)]"
         )}
       >
         {watermarkKind && <CardWatermark kind={watermarkKind} />}

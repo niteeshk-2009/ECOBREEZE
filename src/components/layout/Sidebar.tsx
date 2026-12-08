@@ -35,7 +35,7 @@ export function Sidebar({
   }, [mobileOpen, onCloseMobile]);
 
   const renderNavLinks = (isCollapsed: boolean) => (
-    <nav aria-label="Primary" className="flex-1 px-3 py-4">
+    <nav aria-label="Primary" className="relative z-10 flex-1 px-3 py-4">
       <ul className="space-y-1.5">
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
@@ -50,8 +50,8 @@ export function Sidebar({
                 className={cn(
                   "group relative flex min-h-10.5 items-center gap-3 rounded-xl px-3.5 py-2 text-sm font-medium transition-all",
                   isActive
-                    ? "bg-gradient-brand text-white shadow-[0_6px_20px_rgba(40,117,255,0.38)]"
-                    : "text-ink-muted hover:bg-hover hover:text-ink",
+                    ? "bg-nav-active text-white shadow-[0_6px_18px_rgba(21,159,239,0.3)] dark:shadow-[0_6px_20px_rgba(22,142,234,0.32)]"
+                    : "text-ink-muted hover:bg-hover hover:text-[var(--accent-primary)]",
                   isCollapsed && "justify-center px-2"
                 )}
               >
@@ -61,7 +61,7 @@ export function Sidebar({
                     "h-4.5 w-4.5 shrink-0 transition-colors",
                     isActive
                       ? "text-white"
-                      : "text-ink-muted group-hover:text-ink"
+                      : "text-ink-muted group-hover:text-[var(--accent-primary)]"
                   )}
                 />
                 {!isCollapsed && (
@@ -76,10 +76,10 @@ export function Sidebar({
   );
 
   const renderFooter = (isCollapsed: boolean) => (
-    <div className="border-t border-line p-3">
+    <div className="relative z-10 border-t border-line p-3">
       <div
         className={cn(
-          "bg-gradient-surface flex items-center gap-2.5 rounded-xl border border-line px-3 py-2.5",
+          "flex items-center gap-2.5 rounded-xl border border-line bg-card-secondary px-3 py-2.5",
           isCollapsed && "justify-center px-1.5"
         )}
         title={
@@ -101,19 +101,41 @@ export function Sidebar({
     </div>
   );
 
+  const renderBottomWave = () => (
+    <svg
+      viewBox="0 0 240 80"
+      fill="none"
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-20 w-full opacity-45 dark:opacity-35"
+      preserveAspectRatio="none"
+    >
+      <path
+        d="M0 44C45 24 95 62 150 38C188 22 218 32 240 24V80H0V44Z"
+        fill="var(--chart-fill-hex)"
+      />
+      <path
+        d="M0 58C55 40 112 72 175 48C205 37 226 44 240 40V80H0V58Z"
+        fill="var(--accent-primary)"
+        fillOpacity="0.08"
+      />
+    </svg>
+  );
+
   return (
     <>
       {/* Desktop collapsible sidebar */}
       <aside
         aria-label="Sidebar navigation"
         className={cn(
-          "hidden lg:flex lg:flex-col lg:shrink-0 border-r border-line bg-sidebar transition-[width] duration-200 ease-out",
+          "relative hidden overflow-hidden lg:flex lg:flex-col lg:shrink-0 border-r border-line bg-sidebar transition-[width] duration-200 ease-out",
           collapsed ? "lg:w-[72px]" : "lg:w-64"
         )}
       >
+        {!collapsed && renderBottomWave()}
+
         <div
           className={cn(
-            "flex h-16 items-center border-b border-line px-4",
+            "relative z-10 flex h-16 items-center border-b border-line px-4",
             collapsed ? "justify-center" : "justify-between"
           )}
         >
@@ -122,7 +144,7 @@ export function Sidebar({
             className="flex items-center gap-3 rounded-md py-1"
             aria-label="ECOBREEZE Home"
           >
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-line bg-card-secondary shadow-[0_2px_10px_rgba(40,117,255,0.12)]">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-line bg-card-secondary">
               <EcoBreezeLogo className="h-5 w-5" />
             </div>
             {!collapsed && (
@@ -162,12 +184,13 @@ export function Sidebar({
           aria-label="Navigation menu"
         >
           <div
-            className="fixed inset-0 bg-[#050814]/75 backdrop-blur-[2px]"
+            className="fixed inset-0 bg-[#010B17]/75 backdrop-blur-[2px]"
             onClick={onCloseMobile}
             aria-hidden="true"
           />
-          <aside className="relative z-10 flex w-64 max-w-[82vw] flex-col border-r border-line bg-sidebar shadow-2xl">
-            <div className="flex h-16 items-center justify-between border-b border-line px-4">
+          <aside className="relative z-10 flex w-64 max-w-[82vw] flex-col overflow-hidden border-r border-line bg-sidebar shadow-2xl">
+            {renderBottomWave()}
+            <div className="relative z-10 flex h-16 items-center justify-between border-b border-line px-4">
               <Link
                 href="/"
                 onClick={onCloseMobile}

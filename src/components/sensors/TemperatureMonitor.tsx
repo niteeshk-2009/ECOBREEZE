@@ -155,13 +155,13 @@ export function TemperatureMonitor() {
             </div>
 
             <div className="grid grid-cols-2 gap-3 text-xs">
-              <div className="rounded-xl border border-line bg-card-secondary/70 px-3.5 py-2.5">
+              <div className="rounded-xl border border-line bg-card-secondary px-3.5 py-2.5">
                 <span className="text-ink-muted">Activation Threshold</span>
                 <p className="mt-0.5 text-sm font-semibold text-ink tabular-nums">
                   {thresholds.activationTempC.toFixed(1)} °C
                 </p>
               </div>
-              <div className="rounded-xl border border-line bg-card-secondary/70 px-3.5 py-2.5">
+              <div className="rounded-xl border border-line bg-card-secondary px-3.5 py-2.5">
                 <span className="text-ink-muted">Deactivation Threshold</span>
                 <p className="mt-0.5 text-sm font-semibold text-ink tabular-nums">
                   {thresholds.deactivationTempC.toFixed(1)} °C
@@ -173,7 +173,7 @@ export function TemperatureMonitor() {
               <span className="inline-flex items-center gap-1.5">
                 <span
                   aria-hidden="true"
-                  className="h-2 w-2 rounded-full bg-[#3563FF] dark:bg-[#397BFF]"
+                  className="h-2 w-2 rounded-full bg-[var(--status-success)]"
                 />
                 NORMAL (&lt;{" "}
                 {Math.max(
@@ -185,14 +185,14 @@ export function TemperatureMonitor() {
               <span className="inline-flex items-center gap-1.5">
                 <span
                   aria-hidden="true"
-                  className="h-2 w-2 rounded-full bg-[#D97706] dark:bg-[#FBBF24]"
+                  className="h-2 w-2 rounded-full bg-[var(--status-warning)]"
                 />
                 WARNING (Approaching)
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <span
                   aria-hidden="true"
-                  className="h-2 w-2 rounded-full bg-[#DC2626] dark:bg-[#FB7185]"
+                  className="h-2 w-2 rounded-full bg-[var(--status-error)]"
                 />
                 HIGH (&ge; {thresholds.activationTempC.toFixed(1)}°C)
               </span>

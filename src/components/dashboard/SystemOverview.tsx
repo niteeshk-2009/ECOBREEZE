@@ -28,22 +28,22 @@ const CONDITION_META: Record<
   normal: {
     label: "NORMAL",
     variant: "normal",
-    dotClass: "bg-[#3563FF] dark:bg-[#397BFF]",
+    dotClass: "bg-[var(--status-success)]",
   },
   warning: {
     label: "WARNING",
     variant: "warning",
-    dotClass: "bg-[#D97706] dark:bg-[#FBBF24]",
+    dotClass: "bg-[var(--status-warning)]",
   },
   critical: {
     label: "CRITICAL",
     variant: "critical",
-    dotClass: "bg-[#DC2626] dark:bg-[#FB7185]",
+    dotClass: "bg-[var(--status-error)]",
   },
   disconnected: {
     label: "DISCONNECTED",
     variant: "inactive",
-    dotClass: "bg-ink-subtle",
+    dotClass: "bg-ink-muted",
   },
 };
 
@@ -115,7 +115,7 @@ export function SystemOverview() {
 
         {dataSourceMode === "demo" ? (
           <Badge variant="info" className="self-start sm:self-auto">
-            Demo Mode Active — Simulated Data
+            Demo Mode — Simulated Readings
           </Badge>
         ) : (
           <Badge variant="inactive" className="self-start sm:self-auto">
@@ -125,49 +125,47 @@ export function SystemOverview() {
         )}
       </div>
 
-      {/* Hardware Connection Banner when Disconnected */}
+      {/* Hardware Connection Notice when Disconnected */}
       {isHardwareDisconnected && (
         <section aria-label="Hardware connection status">
-          <div className="rounded-2xl bg-gradient-brand p-[1px] shadow-[0_8px_28px_rgba(40,117,255,0.2)]">
-            <div className="bg-gradient-surface flex flex-col justify-between gap-4 rounded-[15px] px-5 py-4 sm:flex-row sm:items-center">
-              <div className="flex items-start gap-3.5">
-                <div className="flex h-10.5 w-10.5 shrink-0 items-center justify-center rounded-xl bg-gradient-brand text-white shadow-[0_4px_16px_rgba(40,117,255,0.38)]">
-                  <Cpu aria-hidden="true" className="h-5 w-5" />
-                </div>
-                <div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="text-sm font-semibold text-ink">
-                      HARDWARE DISCONNECTED
-                    </h2>
-                    <Badge variant="inactive">ESP32-S2 Offline</Badge>
-                  </div>
-                  <p className="mt-1 text-xs text-ink-muted">
-                    No physical ESP32-S2 controller is currently connected. Live
-                    DHT11 readings and fan commands remain inactive until
-                    hardware connects, or enable optional Demo Mode in Settings.
-                  </p>
-                </div>
+          <div className="flex flex-col justify-between gap-4 rounded-[18px] border border-line bg-card-secondary px-5 py-4 sm:flex-row sm:items-center">
+            <div className="flex items-start gap-3.5">
+              <div className="bg-nav-active flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white shadow-[0_4px_14px_rgba(21,159,239,0.28)]">
+                <Cpu aria-hidden="true" className="h-5 w-5" />
               </div>
-
-              <Button
-                asChild
-                variant="secondary"
-                size="sm"
-                className="shrink-0 self-start sm:self-center"
-              >
-                <Link href="/settings">
-                  <Settings aria-hidden="true" className="h-3.5 w-3.5" />
-                  <span>Open Settings</span>
-                </Link>
-              </Button>
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="text-sm font-semibold text-ink">
+                    HARDWARE DISCONNECTED
+                  </h2>
+                  <Badge variant="inactive">ESP32-S2 Offline</Badge>
+                </div>
+                <p className="mt-1 text-xs text-ink-muted">
+                  Awaiting physical ESP32-S2 connection. Live readings are
+                  unavailable until hardware connects, or enable optional Demo
+                  Mode in Settings.
+                </p>
+              </div>
             </div>
+
+            <Button
+              asChild
+              variant="secondary"
+              size="sm"
+              className="shrink-0 self-start sm:self-center"
+            >
+              <Link href="/settings">
+                <Settings aria-hidden="true" className="h-3.5 w-3.5" />
+                <span>Settings</span>
+              </Link>
+            </Button>
           </div>
         </section>
       )}
 
       {/* Horizontal Status Strip */}
       <section aria-label="System status">
-        <div className="bg-gradient-surface grid grid-cols-2 divide-y divide-line rounded-2xl border border-line shadow-[0_6px_22px_rgba(53,99,255,0.06)] dark:shadow-[inset_0_1px_0_rgba(57,184,255,0.08),0_12px_30px_rgba(4,8,20,0.48)] sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+        <div className="grid grid-cols-2 divide-y divide-line rounded-[18px] border border-line bg-card shadow-[0_6px_22px_rgba(21,159,239,0.06)] dark:shadow-[inset_0_1px_0_rgba(34,184,240,0.08),0_10px_28px_rgba(1,11,23,0.45)] sm:grid-cols-4 sm:divide-x sm:divide-y-0">
           <div className="flex items-center justify-between gap-2 px-4 py-3.5">
             <span className="text-xs text-ink-muted">Operating Mode</span>
             <Badge variant={operatingMode === "AUTO" ? "info" : "warning"}>
@@ -292,7 +290,7 @@ export function SystemOverview() {
           {/* Fan Status Card */}
           <SensorCard
             title="Fan Status"
-            hardwareLabel="12V DC Gear Motor – L298N"
+            hardwareLabel="12V DC Motor · L298N"
             value={
               isHardwareDisconnected
                 ? "OFFLINE"
@@ -335,12 +333,10 @@ export function SystemOverview() {
         aria-label="Temperature history, fan operation, and recent events"
         className="grid grid-cols-1 gap-5 xl:grid-cols-12"
       >
-        {/* Left: Large Temperature History Graph */}
         <div className="xl:col-span-7">
-          <TemperatureChart height={410} />
+          <TemperatureChart height={380} />
         </div>
 
-        {/* Right: Fan Operation Summary + Recent Events */}
         <div className="flex flex-col gap-5 xl:col-span-5">
           <MotorStatus />
           <EventLog maxItems={4} />

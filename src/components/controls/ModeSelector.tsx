@@ -48,17 +48,17 @@ export function ModeSelector() {
             disabled={dataSourceMode === "hardware"}
             onClick={() => setOperatingMode(mode.value)}
             className={cn(
-              "flex items-start gap-3 rounded-2xl border p-4 text-left transition-all cursor-pointer disabled:cursor-not-allowed disabled:opacity-55",
+              "flex items-start gap-3 rounded-[18px] border p-4 text-left transition-all cursor-pointer disabled:cursor-not-allowed disabled:opacity-55",
               selected
-                ? "border-[#3563FF]/55 dark:border-[#397BFF]/60 bg-gradient-surface shadow-[0_6px_22px_rgba(40,117,255,0.22)]"
-                : "border-line bg-card hover:bg-hover/60"
+                ? "border-[var(--accent-primary)]/50 bg-card-secondary shadow-[0_6px_18px_rgba(21,159,239,0.14)]"
+                : "border-line bg-card hover:bg-hover"
             )}
           >
             <div
               className={cn(
                 "mt-0.5 flex h-9.5 w-9.5 shrink-0 items-center justify-center rounded-xl border",
                 selected
-                  ? "border-transparent bg-gradient-brand text-white"
+                  ? "bg-nav-active border-transparent text-white"
                   : "border-line bg-card-secondary text-ink-muted"
               )}
             >
@@ -73,8 +73,8 @@ export function ModeSelector() {
                   className={cn(
                     "h-2.5 w-2.5 rounded-full border",
                     selected
-                      ? "border-transparent bg-gradient-brand"
-                      : "border-ink-subtle/60 bg-transparent"
+                      ? "bg-nav-active border-transparent"
+                      : "border-ink-muted/50 bg-transparent"
                   )}
                   aria-hidden="true"
                 />

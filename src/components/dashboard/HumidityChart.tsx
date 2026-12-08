@@ -49,10 +49,10 @@ export function HumidityChart({
     return history.slice(-count);
   }, [history, range]);
 
-  const gridColor = isDark ? "#243653" : "#E1E9F5";
-  const axisColor = isDark ? "#9BAECC" : "#64748B";
-  const lineColor = isDark ? "#39B8FF" : "#2499E8";
-  const gradEnd = isDark ? "#397BFF" : "#3563FF";
+  const gridColor = isDark ? "#17304D" : "#DFEAF4";
+  const axisColor = isDark ? "#9BB4D1" : "#71839B";
+  const lineColor = isDark ? "#22B8F0" : "#38BDF8";
+  const fillColor = isDark ? "#073C68" : "#DDEFFD";
 
   return (
     <Card className="h-full">
@@ -78,8 +78,8 @@ export function HumidityChart({
                 className={cn(
                   "rounded-lg px-3 py-1 text-xs font-medium transition-all cursor-pointer",
                   range === option.value
-                    ? "bg-gradient-brand text-white shadow-[0_2px_10px_rgba(40,117,255,0.35)]"
-                    : "text-ink-muted hover:bg-hover/60 hover:text-ink"
+                    ? "bg-nav-active text-white shadow-[0_2px_8px_rgba(21,159,239,0.28)]"
+                    : "text-ink-muted hover:bg-hover hover:text-ink"
                 )}
               >
                 {option.label}
@@ -102,11 +102,11 @@ export function HumidityChart({
         {dataSourceMode === "hardware" ? (
           <div
             style={{ height }}
-            className="bg-gradient-surface flex flex-col items-center justify-center rounded-xl border border-dashed border-line px-4 text-center"
+            className="flex flex-col items-center justify-center rounded-xl border border-dashed border-line bg-card-secondary px-4 text-center"
           >
             <WifiOff
               aria-hidden="true"
-              className="mb-2 h-5 w-5 text-ink-subtle"
+              className="mb-2 h-5 w-5 text-ink-muted"
             />
             <p className="text-sm font-semibold text-ink">
               HARDWARE DISCONNECTED
@@ -126,11 +126,11 @@ export function HumidityChart({
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart
                 data={visibleData}
-                margin={{ top: 14, right: 14, left: 0, bottom: 8 }}
+                margin={{ top: 12, right: 14, left: 0, bottom: 8 }}
               >
                 <defs>
                   <linearGradient
-                    id="humidityCyanFill"
+                    id="humiditySkyFill"
                     x1="0"
                     y1="0"
                     x2="0"
@@ -138,33 +138,15 @@ export function HumidityChart({
                   >
                     <stop
                       offset="0%"
-                      stopColor={lineColor}
-                      stopOpacity={isDark ? 0.36 : 0.22}
-                    />
-                    <stop
-                      offset="60%"
-                      stopColor={gradEnd}
-                      stopOpacity={isDark ? 0.14 : 0.08}
+                      stopColor={fillColor}
+                      stopOpacity={isDark ? 0.72 : 0.9}
                     />
                     <stop
                       offset="100%"
-                      stopColor={gradEnd}
-                      stopOpacity={0.01}
+                      stopColor={fillColor}
+                      stopOpacity={isDark ? 0.04 : 0.05}
                     />
                   </linearGradient>
-                  <filter
-                    id="humLineGlow"
-                    x="-10%"
-                    y="-20%"
-                    width="120%"
-                    height="140%"
-                  >
-                    <feGaussianBlur stdDeviation="2.2" result="blur" />
-                    <feMerge>
-                      <feMergeNode in="blur" />
-                      <feMergeNode in="SourceGraphic" />
-                    </feMerge>
-                  </filter>
                 </defs>
                 <CartesianGrid
                   strokeDasharray="3 3"
@@ -186,18 +168,18 @@ export function HumidityChart({
                   axisLine={false}
                   domain={[25, 90]}
                   tickFormatter={(v) => `${v}%`}
-                  width={40}
+                  width={42}
                 />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: isDark ? "#16243D" : "#FFFFFF",
-                    borderColor: isDark ? "#243653" : "#E1E9F5",
+                    backgroundColor: isDark ? "#0A1D38" : "#FFFFFF",
+                    borderColor: isDark ? "#17304D" : "#DFEAF4",
                     borderRadius: "0.75rem",
-                    color: isDark ? "#F4F7FF" : "#111C35",
+                    color: isDark ? "#F4F8FF" : "#10213A",
                     fontSize: "12px",
                     boxShadow: isDark
-                      ? "0 12px 30px rgba(4, 8, 20, 0.55)"
-                      : "0 6px 20px rgba(53, 99, 255, 0.1)",
+                      ? "0 10px 26px rgba(1, 11, 23, 0.55)"
+                      : "0 6px 20px rgba(21, 159, 239, 0.1)",
                   }}
                   formatter={(value) => [
                     `${Number(value).toFixed(1)} %`,
@@ -210,10 +192,9 @@ export function HumidityChart({
                   dataKey="humidityPercent"
                   stroke={lineColor}
                   strokeWidth={2.35}
-                  fill="url(#humidityCyanFill)"
-                  filter={isDark ? "url(#humLineGlow)" : undefined}
+                  fill="url(#humiditySkyFill)"
                   dot={false}
-                  activeDot={{ r: 4.5, fill: "#39B8FF", stroke: lineColor }}
+                  activeDot={{ r: 4.5, fill: lineColor }}
                   isAnimationActive={false}
                 />
               </AreaChart>

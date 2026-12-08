@@ -152,7 +152,7 @@ export function TemperatureThreshold({
             <div
               id={errorId}
               role="alert"
-              className="flex items-start gap-2 rounded-xl border border-[#DC2626]/30 bg-[#DC2626]/10 px-3 py-2 text-xs text-[#DC2626] dark:border-[#F43F5E]/35 dark:bg-[#F43F5E]/15 dark:text-[#FB7185]"
+              className="flex items-start gap-2 rounded-xl border border-[var(--status-error)]/30 bg-[var(--status-error)]/12 px-3 py-2 text-xs text-[var(--status-error)]"
             >
               <AlertCircle
                 aria-hidden="true"
@@ -162,7 +162,7 @@ export function TemperatureThreshold({
             </div>
           )}
 
-          <div className="rounded-xl border border-line bg-card-secondary/70 px-3.5 py-2.5 text-xs text-ink-muted">
+          <div className="rounded-xl border border-line bg-card-secondary px-3.5 py-2.5 text-xs text-ink-muted">
             <span className="font-medium text-ink">Hysteresis Deadband: </span>
             Between{" "}
             <span className="font-medium text-ink tabular-nums">
@@ -198,7 +198,7 @@ export function TemperatureThreshold({
               savedNotice && (
                 <span
                   role="status"
-                  className="inline-flex items-center gap-1 text-xs font-medium text-[#3563FF] dark:text-[#39B8FF]"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-[var(--accent-primary)] dark:text-[var(--accent-bright)]"
                 >
                   <Check aria-hidden="true" className="h-3.5 w-3.5" />
                   Applied

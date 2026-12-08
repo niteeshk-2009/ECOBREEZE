@@ -2,6 +2,7 @@
 
 import { Menu, Moon, PanelLeft, Sun, WifiOff } from "lucide-react";
 import { usePathname } from "next/navigation";
+import { EcoBreezeLogo } from "@/components/brand/EcoBreezeLogo";
 import { getPageTitle } from "@/components/layout/nav-items";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -23,10 +24,11 @@ export function Topbar({
   const { isDark, mounted, toggleTheme } = useTheme();
   const { dataSourceMode } = useSimulation();
 
-  const isDarkActive = !mounted || isDark;
+  // Default Light before mount matches defaultTheme="light" without hydration flash
+  const isDarkActive = mounted ? isDark : false;
 
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-topbar/95 backdrop-blur-sm">
+    <header className="sticky top-0 z-30 border-b border-line bg-topbar/95 backdrop-blur-xs">
       <div className="flex h-16 items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
         <div className="flex min-w-0 items-center gap-2.5">
           {/* Mobile menu trigger */}
@@ -51,12 +53,24 @@ export function Topbar({
             <PanelLeft aria-hidden="true" className="h-4.5 w-4.5" />
           </Button>
 
-          <span className="truncate text-sm font-semibold text-ink sm:text-base">
-            {pageTitle}
-          </span>
+          <div className="flex min-w-0 items-center gap-2">
+            <EcoBreezeLogo className="h-4.5 w-4.5 shrink-0 lg:hidden" />
+            <span className="text-xs font-semibold tracking-wider text-ink lg:hidden">
+              ECOBREEZE
+            </span>
+            <span
+              className="text-xs text-ink-muted lg:hidden"
+              aria-hidden="true"
+            >
+              /
+            </span>
+            <span className="truncate text-sm font-semibold text-ink sm:text-base">
+              {pageTitle}
+            </span>
+          </div>
         </div>
 
-        {/* Right: Hardware connection state + Horizontal Right-to-Left Moon/Sun Pill Toggle */}
+        {/* Right: Hardware status + Horizontal Sun (Left) / Moon (Right) sliding pill */}
         <div className="flex items-center gap-3">
           {dataSourceMode === "demo" ? (
             <Badge variant="info" className="font-medium">
@@ -70,38 +84,38 @@ export function Topbar({
             </Badge>
           )}
 
-          {/* Horizontal Pill Theme Switch: Dark (Moon) on Left, Light (Sun) on Right */}
+          {/* Segmented Two-Position Pill Toggle: Sun LEFT (Light) | Moon RIGHT (Dark) */}
           <button
             type="button"
             role="switch"
-            aria-checked={!isDarkActive}
+            aria-checked={isDarkActive}
             onClick={toggleTheme}
             aria-label={
               isDarkActive ? "Switch to light mode" : "Switch to dark mode"
             }
             className="relative inline-flex h-8.5 w-[68px] shrink-0 items-center rounded-full border border-line bg-card-secondary p-0.5 transition-colors hover:border-accent/60 cursor-pointer"
           >
-            {/* Sliding circular indicator: Left in Dark Mode, Right in Light Mode */}
+            {/* Active circular blue thumb: Left (0px) in Light Mode, Right (32px) in Dark Mode */}
             <span
               aria-hidden="true"
               className={cn(
-                "absolute top-0.5 left-0.5 h-7 w-7 rounded-full bg-gradient-brand shadow-[0_2px_10px_rgba(40,117,255,0.45)] transition-transform duration-200 ease-out",
-                isDarkActive ? "translate-x-0" : "translate-x-[32px]"
+                "bg-nav-active absolute top-0.5 left-0.5 h-7 w-7 rounded-full shadow-[0_2px_8px_rgba(21,159,239,0.4)] transition-transform duration-250 ease-out",
+                isDarkActive ? "translate-x-[32px]" : "translate-x-0"
               )}
             />
             <span className="relative z-10 flex w-full items-center justify-between px-1.5">
-              <Moon
-                aria-hidden="true"
-                className={cn(
-                  "h-3.5 w-3.5 transition-colors duration-200",
-                  isDarkActive ? "text-white" : "text-ink-muted"
-                )}
-              />
               <Sun
                 aria-hidden="true"
                 className={cn(
-                  "h-3.5 w-3.5 transition-colors duration-200",
+                  "h-3.5 w-3.5 transition-colors duration-250",
                   !isDarkActive ? "text-white" : "text-ink-muted"
+                )}
+              />
+              <Moon
+                aria-hidden="true"
+                className={cn(
+                  "h-3.5 w-3.5 transition-colors duration-250",
+                  isDarkActive ? "text-white" : "text-ink-muted"
                 )}
               />
             </span>

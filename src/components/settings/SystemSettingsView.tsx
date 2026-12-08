@@ -104,8 +104,8 @@ export function SystemSettingsView() {
                     className={cn(
                       "rounded-xl border px-3 py-2.5 text-xs font-semibold transition-all cursor-pointer",
                       config.defaultOperatingMode === mode
-                        ? "border-transparent bg-gradient-brand text-white shadow-[0_2px_10px_rgba(36,91,255,0.24)]"
-                        : "border-line bg-card-secondary/70 text-ink-muted hover:bg-card-secondary hover:text-ink"
+                        ? "bg-nav-active border-transparent text-white shadow-[0_2px_10px_rgba(21,159,239,0.28)]"
+                        : "border-line bg-card-secondary text-ink-muted hover:bg-hover hover:text-ink"
                     )}
                   >
                     {mode}
@@ -114,7 +114,7 @@ export function SystemSettingsView() {
               </div>
             </div>
 
-            <div className="flex items-center justify-between rounded-xl border border-line bg-card-secondary/70 px-4 py-3">
+            <div className="flex items-center justify-between rounded-xl border border-line bg-card-secondary px-4 py-3">
               <div>
                 <p className="text-xs font-semibold text-ink">
                   Temperature Display Unit
@@ -155,7 +155,7 @@ export function SystemSettingsView() {
           </CardHeader>
 
           <CardContent className="space-y-4">
-            <div className="flex items-center justify-between gap-3 rounded-xl border border-line bg-card-secondary/70 px-4 py-3">
+            <div className="flex items-center justify-between gap-3 rounded-xl border border-line bg-card-secondary px-4 py-3">
               <div>
                 <Label
                   htmlFor="demo-sim-toggle"
@@ -219,7 +219,7 @@ export function SystemSettingsView() {
             <span>Appearance</span>
           </CardTitle>
           <CardDescription>
-            Choose dark mode, light mode, or follow your system preference
+            Choose light mode, dark mode, or follow your system preference
           </CardDescription>
         </CardHeader>
 
@@ -242,8 +242,8 @@ export function SystemSettingsView() {
                   className={cn(
                     "flex items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-medium transition-all cursor-pointer",
                     active
-                      ? "border-transparent bg-gradient-brand text-white shadow-[0_2px_10px_rgba(36,91,255,0.24)]"
-                      : "border-line bg-card-secondary/70 text-ink-muted hover:bg-card-secondary hover:text-ink"
+                      ? "bg-nav-active border-transparent text-white shadow-[0_2px_10px_rgba(21,159,239,0.28)]"
+                      : "border-line bg-card-secondary text-ink-muted hover:bg-hover hover:text-ink"
                   )}
                 >
                   <Icon aria-hidden="true" className="h-4 w-4" />

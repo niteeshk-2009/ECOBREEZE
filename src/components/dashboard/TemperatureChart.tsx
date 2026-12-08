@@ -40,7 +40,7 @@ interface TemperatureChartProps {
 export function TemperatureChart({
   height = 360,
   title = "Temperature History",
-  description = "DHT11 ambient temperature (°C) against fan control thresholds",
+  description = "DHT11 ambient temperature (°C) with control thresholds",
 }: TemperatureChartProps) {
   const [range, setRange] = useState<TimeRangeOption>("6h");
   const { history, thresholds, dataSourceMode } = useSimulation();
@@ -52,13 +52,12 @@ export function TemperatureChart({
     return history.slice(-count);
   }, [history, range]);
 
-  const gridColor = isDark ? "#243653" : "#E1E9F5";
-  const axisColor = isDark ? "#9BAECC" : "#64748B";
-  const lineColor = isDark ? "#29A9FF" : "#2499E8";
-  const gradTop = isDark ? "#29A9FF" : "#36A9F5";
-  const gradMid = isDark ? "#397BFF" : "#3563FF";
-  const activationColor = isDark ? "#FBBF24" : "#D97706";
-  const deactivationColor = isDark ? "#39B8FF" : "#3563FF";
+  const gridColor = isDark ? "#17304D" : "#DFEAF4";
+  const axisColor = isDark ? "#9BB4D1" : "#71839B";
+  const lineColor = isDark ? "#12A8EC" : "#159FEF";
+  const fillColor = isDark ? "#073C68" : "#DDEFFD";
+  const activationColor = isDark ? "#22B8F0" : "#0FAEFA";
+  const deactivationColor = isDark ? "#FBBF24" : "#F59E0B";
 
   return (
     <Card className="h-full">
@@ -82,8 +81,8 @@ export function TemperatureChart({
                 className={cn(
                   "rounded-lg px-3 py-1 text-xs font-medium transition-all cursor-pointer",
                   range === option.value
-                    ? "bg-gradient-brand text-white shadow-[0_2px_10px_rgba(40,117,255,0.35)]"
-                    : "text-ink-muted hover:bg-hover/60 hover:text-ink"
+                    ? "bg-nav-active text-white shadow-[0_2px_8px_rgba(21,159,239,0.28)]"
+                    : "text-ink-muted hover:bg-hover hover:text-ink"
                 )}
               >
                 {option.label}
@@ -92,7 +91,7 @@ export function TemperatureChart({
           </div>
         </div>
 
-        {/* Non-overlapping Dynamic Threshold Legend */}
+        {/* Non-overlapping Threshold Legend above the chart */}
         <div
           className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs"
           aria-label="Temperature threshold legend"
@@ -106,7 +105,7 @@ export function TemperatureChart({
             <span className="text-ink-muted">
               Activation:{" "}
               <strong className="font-semibold text-ink tabular-nums">
-                {thresholds.activationTempC.toFixed(1)}°C
+                {thresholds.activationTempC.toFixed(1)} °C
               </strong>
             </span>
           </div>
@@ -120,7 +119,7 @@ export function TemperatureChart({
             <span className="text-ink-muted">
               Deactivation:{" "}
               <strong className="font-semibold text-ink tabular-nums">
-                {thresholds.deactivationTempC.toFixed(1)}°C
+                {thresholds.deactivationTempC.toFixed(1)} °C
               </strong>
             </span>
           </div>
@@ -131,11 +130,11 @@ export function TemperatureChart({
         {dataSourceMode === "hardware" ? (
           <div
             style={{ height }}
-            className="bg-gradient-surface flex flex-col items-center justify-center rounded-xl border border-dashed border-line px-4 text-center"
+            className="flex flex-col items-center justify-center rounded-xl border border-dashed border-line bg-card-secondary px-4 text-center"
           >
             <WifiOff
               aria-hidden="true"
-              className="mb-2 h-5 w-5 text-ink-subtle"
+              className="mb-2 h-5 w-5 text-ink-muted"
             />
             <p className="text-sm font-semibold text-ink">
               HARDWARE DISCONNECTED
@@ -156,39 +155,21 @@ export function TemperatureChart({
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart
                 data={visibleData}
-                margin={{ top: 14, right: 14, left: 0, bottom: 8 }}
+                margin={{ top: 12, right: 14, left: 0, bottom: 8 }}
               >
                 <defs>
-                  <linearGradient id="tempBlueFill" x1="0" y1="0" x2="0" y2="1">
+                  <linearGradient id="tempSkyFill" x1="0" y1="0" x2="0" y2="1">
                     <stop
                       offset="0%"
-                      stopColor={gradTop}
-                      stopOpacity={isDark ? 0.38 : 0.25}
-                    />
-                    <stop
-                      offset="55%"
-                      stopColor={gradMid}
-                      stopOpacity={isDark ? 0.16 : 0.09}
+                      stopColor={fillColor}
+                      stopOpacity={isDark ? 0.72 : 0.92}
                     />
                     <stop
                       offset="100%"
-                      stopColor={gradMid}
-                      stopOpacity={0.01}
+                      stopColor={fillColor}
+                      stopOpacity={isDark ? 0.04 : 0.05}
                     />
                   </linearGradient>
-                  <filter
-                    id="tempLineGlow"
-                    x="-10%"
-                    y="-20%"
-                    width="120%"
-                    height="140%"
-                  >
-                    <feGaussianBlur stdDeviation="2.5" result="blur" />
-                    <feMerge>
-                      <feMergeNode in="blur" />
-                      <feMergeNode in="SourceGraphic" />
-                    </feMerge>
-                  </filter>
                 </defs>
                 <CartesianGrid
                   strokeDasharray="3 3"
@@ -209,19 +190,19 @@ export function TemperatureChart({
                   tickLine={false}
                   axisLine={false}
                   domain={[18, 40]}
-                  tickFormatter={(v) => `${v}°C`}
-                  width={44}
+                  tickFormatter={(v) => `${v} °C`}
+                  width={48}
                 />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: isDark ? "#16243D" : "#FFFFFF",
-                    borderColor: isDark ? "#243653" : "#E1E9F5",
+                    backgroundColor: isDark ? "#0A1D38" : "#FFFFFF",
+                    borderColor: isDark ? "#17304D" : "#DFEAF4",
                     borderRadius: "0.75rem",
-                    color: isDark ? "#F4F7FF" : "#111C35",
+                    color: isDark ? "#F4F8FF" : "#10213A",
                     fontSize: "12px",
                     boxShadow: isDark
-                      ? "0 12px 30px rgba(4, 8, 20, 0.55)"
-                      : "0 6px 20px rgba(53, 99, 255, 0.1)",
+                      ? "0 10px 26px rgba(1, 11, 23, 0.55)"
+                      : "0 6px 20px rgba(21, 159, 239, 0.1)",
                   }}
                   formatter={(value) => [
                     `${Number(value).toFixed(1)} °C`,
@@ -246,10 +227,9 @@ export function TemperatureChart({
                   dataKey="temperatureC"
                   stroke={lineColor}
                   strokeWidth={2.5}
-                  fill="url(#tempBlueFill)"
-                  filter={isDark ? "url(#tempLineGlow)" : undefined}
+                  fill="url(#tempSkyFill)"
                   dot={false}
-                  activeDot={{ r: 4.5, fill: "#39B8FF", stroke: lineColor }}
+                  activeDot={{ r: 4.5, fill: lineColor }}
                   isAnimationActive={false}
                 />
               </AreaChart>
