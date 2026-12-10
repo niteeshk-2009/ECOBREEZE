@@ -188,12 +188,18 @@ export function determineSystemCondition(params: {
   dataSourceMode: DataSourceMode;
   temperatureStatus: TemperatureStatus;
   availability: SensorAvailabilityMap;
+  hardwareConnected?: boolean;
+  telemetryStale?: boolean;
 }): SystemCondition {
-  if (params.dataSourceMode === "hardware") {
+  if (params.dataSourceMode === "hardware" && !params.hardwareConnected) {
     return "disconnected";
   }
 
-  if (params.availability.dht11 === "unavailable") {
+  if (
+    params.availability.dht11 === "unavailable" ||
+    params.availability.dht11 === "disconnected" ||
+    params.telemetryStale
+  ) {
     return "critical";
   }
 

@@ -43,8 +43,10 @@ export function TemperatureChart({
   description = "DHT11 ambient temperature (°C) with control thresholds",
 }: TemperatureChartProps) {
   const [range, setRange] = useState<TimeRangeOption>("6h");
-  const { history, thresholds, dataSourceMode } = useSimulation();
+  const { history, thresholds, dataSourceMode, isHardwareConnected } =
+    useSimulation();
   const { isDark, mounted } = useTheme();
+  const isOffline = dataSourceMode === "hardware" && !isHardwareConnected;
 
   const visibleData = useMemo(() => {
     const selected = TIME_RANGES.find((r) => r.value === range);
@@ -127,7 +129,7 @@ export function TemperatureChart({
       </CardHeader>
 
       <CardContent>
-        {dataSourceMode === "hardware" ? (
+        {isOffline ? (
           <div
             style={{ height }}
             className="flex flex-col items-center justify-center rounded-xl border border-dashed border-line bg-card-secondary px-4 text-center"
@@ -142,6 +144,19 @@ export function TemperatureChart({
             <p className="mt-1 max-w-sm text-xs text-ink-muted">
               Awaiting live DHT11 temperature readings from ESP32-S2. Optional
               Demo Mode can be enabled in Settings.
+            </p>
+          </div>
+        ) : visibleData.length === 0 ? (
+          <div
+            style={{ height }}
+            className="flex flex-col items-center justify-center rounded-xl border border-dashed border-line bg-card-secondary px-4 text-center"
+          >
+            <p className="text-sm font-semibold text-ink">
+              Awaiting First DHT11 Packet
+            </p>
+            <p className="mt-1 max-w-sm text-xs text-ink-muted">
+              ESP32-S2 is connected; chart points appear as telemetry packets
+              arrive.
             </p>
           </div>
         ) : !mounted ? (

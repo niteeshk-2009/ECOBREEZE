@@ -223,3 +223,15 @@ li {
     animation: rotor-spin var(--fan-duration, 1.4s) linear infinite;
   }
 }
+
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgba(2, 12, 27, 0.62);
+  backdrop-filter: blur(4px);
+}
+

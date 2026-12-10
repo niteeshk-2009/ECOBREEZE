@@ -84,20 +84,23 @@ git push -u origin main
 
 1. Import `niteeshk-2009/ECOBREEZE` in [Vercel](https://vercel.com/new).
 2. Keep the default **Next.js** framework preset (`npm run build`).
-3. Optional environment variables (see `.env.example`):
+3. Configure environment variables (see `.env.example`):
    - `NEXT_PUBLIC_APP_URL` — Deployed URL (e.g. `https://ecobreeze.app`)
-   - `NEXT_PUBLIC_ESP32_TELEMETRY_URL` — Future external HTTPS/WSS telemetry endpoint
-   - `ESP32_GATEWAY_TOKEN` — Optional server-side token for an authenticated hardware gateway
+   - `ECOBREEZE_SESSION_SECRET` — 32+ char HMAC signing secret for dashboard owner session locks
+   - `ECOBREEZE_DEVICE_AUTH_SECRET` / `ECOBREEZE_DEVICE_SECRETS` — Shared or per-device HMAC-SHA256 pairing token matching `DEVICE_AUTH_SECRET` on the ESP32-S2
+   - `ECOBREEZE_MQTT_BRIDGE_URL` & `ESP32_GATEWAY_TOKEN` — Persistent MQTT-over-TLS IoT bridge endpoint and bearer token for cloud-deployed ESP32 telemetry & command delivery
 4. Deploy and verify `/`, `/temperature`, `/fan-control`, `/fan-history`, and `/settings`.
 5. To attach `ecobreeze.app`, add the domain in **Vercel Project → Settings → Domains** and configure the DNS records (`A` / `CNAME`) provided by Vercel (`.app` enforces HTTPS via HSTS preload).
 
 ---
 
-## Future ESP32-S2 Integration & Vercel Architecture
+## ESP32-S2 Wi-Fi Integration & Deployment Architecture
 
-Because Vercel hosts the web application on cloud serverless/edge infrastructure, Vercel **cannot** directly communicate with an ESP32-S2 over local USB/UART serial or a private LAN IP (`192.168.x.x`). When transitioning from the current frontend-only phase to live hardware:
+ECOBREEZE connects exclusively over **Wi-Fi** (no Bluetooth):
 
-1. **External Hardware Gateway:** Have the ESP32-S2 publish telemetry and receive fan commands through an external, TLS-encrypted HTTPS/WSS API or cloud broker reachable over the public internet.
-2. **Firmware Telemetry Schema:** Match the `TelemetryReading` and `FanOperationCycle` TypeScript contracts in `src/types/sensor.ts` and `src/types/history.ts`.
-3. **Provider Replacement:** Replace `Esp32HardwareProviderStub` (`src/lib/hardware-provider.ts`) and `LocalStorageFanHistoryProvider` (`src/lib/fan-history-store.ts`) with API-backed implementations using environment variables (`NEXT_PUBLIC_ESP32_TELEMETRY_URL`, `ESP32_GATEWAY_TOKEN`).
-4. **Bench Calibration:** Verify motor start duty cycles and threshold hysteresis margins with the multimeter prior to connecting live loads.
+- **Protocol Specification:** See `docs/ECOBREEZE_PROTOCOL.md` (`ECOBREEZE v1.0`, 13 structured messages, challenge-response HMAC-SHA256 authentication, and single-device session locking).
+- **Reference Firmware:** Flash `firmware/esp32_ecobreeze/ecobreeze_esp32s2.ino` (see `firmware/esp32_ecobreeze/README.md` for GPIO wiring and provisioning).
+- **Local Network Mode:** Run Next.js on a host connected to the same Wi-Fi router; the backend discovers `_ecobreeze._tcp.local` mDNS services or probes verified local device IPs directly.
+- **Cloud / Vercel Mode:** Vercel serverless functions cannot reach private LAN IPs (`192.168.x.x`) or maintain permanent MQTT TCP sockets. Deploy a lightweight persistent IoT worker bridged over MQTT-over-TLS (`MQTT_BROKER_URL`) exposing `/devices` and `/devices/:id/command` via `ECOBREEZE_MQTT_BRIDGE_URL`, pushing authenticated telemetry to `/api/hardware/telemetry`.
+- **Bench Verification:** Verify 12V motor start duty cycles, relay switching, and DHT11 pull-up integrity with a multimeter prior to powering physical loads.
+

@@ -1,17 +1,17 @@
 "use client";
 
 import {
+  AlertTriangle,
   ArrowDownRight,
   ArrowRight,
   ArrowUpRight,
   Cpu,
   Fan,
-  Settings,
   Thermometer,
   Waves,
+  Wifi,
   WifiOff,
 } from "lucide-react";
-import Link from "next/link";
 import { EventLog } from "@/components/dashboard/EventLog";
 import { MotorStatus } from "@/components/dashboard/MotorStatus";
 import { SensorCard } from "@/components/dashboard/SensorCard";
@@ -19,7 +19,7 @@ import { TemperatureChart } from "@/components/dashboard/TemperatureChart";
 import { Badge, type BadgeProps } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useSimulation } from "@/hooks/useSimulation";
-import { cn } from "@/lib/utils";
+import { cn, formatTimestamp } from "@/lib/utils";
 
 const CONDITION_META: Record<
   "normal" | "warning" | "critical" | "disconnected",
@@ -68,9 +68,17 @@ export function SystemOverview() {
     temperatureTrend,
     humidityTrend,
     systemCondition,
+    hardwareConnectionState,
+    isHardwareConnected,
+    isTelemetryStale,
+    connectedDevice,
+    lastCommunicationAt,
+    hardwareError,
+    openWifiModal,
   } = useSimulation();
 
-  const isHardwareDisconnected = dataSourceMode === "hardware";
+  const isHardwareOffline =
+    dataSourceMode === "hardware" && !isHardwareConnected;
   const conditionInfo = CONDITION_META[systemCondition];
 
   const tempBadgeVariant: BadgeProps["variant"] =
@@ -97,6 +105,23 @@ export function SystemOverview() {
   const humidityTrendMeta = getTrendMeta(humidityTrend);
   const HumidityTrendIcon = humidityTrendMeta.icon;
 
+  const connectionLabel =
+    dataSourceMode === "demo"
+      ? "Simulated"
+      : hardwareConnectionState === "connected"
+        ? isTelemetryStale
+          ? "Connected (Stale)"
+          : "Wi-Fi Connected"
+        : hardwareConnectionState === "reconnecting"
+          ? "Reconnecting..."
+          : hardwareConnectionState === "connecting"
+            ? "Connecting..."
+            : hardwareConnectionState === "discovering"
+              ? "Discovering..."
+              : hardwareConnectionState === "error"
+                ? "Error"
+                : "Disconnected";
+
   return (
     <div className="space-y-6">
       {/* Page Heading */}
@@ -117,47 +142,95 @@ export function SystemOverview() {
           <Badge variant="info" className="self-start sm:self-auto">
             Demo Mode — Simulated Readings
           </Badge>
+        ) : isHardwareConnected ? (
+          <Badge
+            variant={isTelemetryStale ? "warning" : "normal"}
+            className="self-start sm:self-auto"
+          >
+            <Wifi aria-hidden="true" className="h-3 w-3" />
+            <span>
+              {connectedDevice
+                ? `Connected: ${connectedDevice.deviceName}`
+                : "ESP32-S2 Connected"}
+            </span>
+          </Badge>
         ) : (
-          <Badge variant="inactive" className="self-start sm:self-auto">
+          <Badge
+            variant={
+              hardwareConnectionState === "error"
+                ? "critical"
+                : hardwareConnectionState === "reconnecting"
+                  ? "warning"
+                  : "inactive"
+            }
+            className="self-start sm:self-auto"
+          >
             <WifiOff aria-hidden="true" className="h-3 w-3" />
-            <span>HARDWARE DISCONNECTED</span>
+            <span>{connectionLabel.toUpperCase()}</span>
           </Badge>
         )}
       </div>
 
-      {/* Hardware Connection Notice when Disconnected */}
-      {isHardwareDisconnected && (
+      {/* Hardware Connection Notice Panel (Live status or Disconnected prompt) */}
+      {dataSourceMode === "hardware" && (
         <section aria-label="Hardware connection status">
           <div className="flex flex-col justify-between gap-4 rounded-[18px] border border-line bg-card-secondary px-5 py-4 sm:flex-row sm:items-center">
             <div className="flex items-start gap-3.5">
               <div className="bg-nav-active flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white shadow-[0_4px_14px_rgba(21,159,239,0.28)]">
-                <Cpu aria-hidden="true" className="h-5 w-5" />
+                {isTelemetryStale || hardwareConnectionState === "error" ? (
+                  <AlertTriangle aria-hidden="true" className="h-5 w-5" />
+                ) : (
+                  <Cpu aria-hidden="true" className="h-5 w-5" />
+                )}
               </div>
               <div>
                 <div className="flex flex-wrap items-center gap-2">
                   <h2 className="text-sm font-semibold text-ink">
-                    HARDWARE DISCONNECTED
+                    {isHardwareConnected
+                      ? connectedDevice?.deviceName ?? "ESP32-S2 Connected"
+                      : hardwareConnectionState === "error"
+                        ? "HARDWARE CONNECTION ERROR"
+                        : hardwareConnectionState === "reconnecting"
+                          ? "RECONNECTING TO ESP32-S2"
+                          : "HARDWARE DISCONNECTED"}
                   </h2>
-                  <Badge variant="inactive">ESP32-S2 Offline</Badge>
+                  <Badge
+                    variant={
+                      isHardwareConnected
+                        ? isTelemetryStale
+                          ? "warning"
+                          : "normal"
+                        : hardwareConnectionState === "error"
+                          ? "critical"
+                          : "inactive"
+                    }
+                  >
+                    {isHardwareConnected
+                      ? `${connectedDevice?.hardwareModel ?? "ESP32-S2"} • FW ${connectedDevice?.firmwareVersion ?? "1.0"}`
+                      : "Wi-Fi Only"}
+                  </Badge>
                 </div>
                 <p className="mt-1 text-xs text-ink-muted">
-                  Awaiting physical ESP32-S2 connection. Live readings are
-                  unavailable until hardware connects, or enable optional Demo
-                  Mode in Settings.
+                  {hardwareError
+                    ? hardwareError
+                    : isTelemetryStale
+                      ? `Telemetry stream delayed — last update at ${lastCommunicationAt ? formatTimestamp(lastCommunicationAt) : "--"}.`
+                      : isHardwareConnected
+                        ? `Receiving live DHT11 & L298N state over Wi-Fi${lastCommunicationAt ? ` (last packet ${formatTimestamp(lastCommunicationAt)})` : ""}.`
+                        : "Connect an authenticated ECOBREEZE ESP32-S2 controller over Wi-Fi, or enable optional Demo Mode in Settings."}
                 </p>
               </div>
             </div>
 
             <Button
-              asChild
+              type="button"
               variant="secondary"
               size="sm"
+              onClick={openWifiModal}
               className="shrink-0 self-start sm:self-center"
             >
-              <Link href="/settings">
-                <Settings aria-hidden="true" className="h-3.5 w-3.5" />
-                <span>Settings</span>
-              </Link>
+              <Wifi aria-hidden="true" className="h-3.5 w-3.5" />
+              <span>{isHardwareConnected ? "Manage Wi-Fi" : "Connect Hardware"}</span>
             </Button>
           </div>
         </section>
@@ -176,7 +249,7 @@ export function SystemOverview() {
           <div className="flex items-center justify-between gap-2 px-4 py-3.5">
             <span className="text-xs text-ink-muted">Hardware Connection</span>
             <span className="text-xs font-semibold text-ink">
-              {dataSourceMode === "demo" ? "Simulated" : "Disconnected"}
+              {connectionLabel}
             </span>
           </div>
 
@@ -184,14 +257,14 @@ export function SystemOverview() {
             <span className="text-xs text-ink-muted">Fan Status</span>
             <Badge
               variant={
-                isHardwareDisconnected
+                isHardwareOffline
                   ? "inactive"
                   : telemetry.motorOn
                     ? "brand"
                     : "inactive"
               }
             >
-              {isHardwareDisconnected
+              {isHardwareOffline
                 ? "OFFLINE"
                 : telemetry.motorOn
                   ? "ON"
@@ -254,7 +327,9 @@ export function SystemOverview() {
                 <TempTrendIcon aria-hidden="true" className="h-3.5 w-3.5" />
                 {telemetry.temperatureC !== null
                   ? tempTrendMeta.label
-                  : "Disconnected"}
+                  : isHardwareOffline
+                    ? "Disconnected"
+                    : "Unavailable"}
               </span>
             }
           />
@@ -282,7 +357,9 @@ export function SystemOverview() {
                 <HumidityTrendIcon aria-hidden="true" className="h-3.5 w-3.5" />
                 {telemetry.humidityPercent !== null
                   ? humidityTrendMeta.label
-                  : "Disconnected"}
+                  : isHardwareOffline
+                    ? "Disconnected"
+                    : "Unavailable"}
               </span>
             }
           />
@@ -292,15 +369,15 @@ export function SystemOverview() {
             title="Fan Status"
             hardwareLabel="12V DC Motor · L298N"
             value={
-              isHardwareDisconnected
+              isHardwareOffline
                 ? "OFFLINE"
                 : telemetry.motorOn
                   ? "ON"
                   : "OFF"
             }
-            statusLabel={isHardwareDisconnected ? "DISCONNECTED" : operatingMode}
+            statusLabel={isHardwareOffline ? "DISCONNECTED" : operatingMode}
             statusVariant={
-              isHardwareDisconnected
+              isHardwareOffline
                 ? "inactive"
                 : operatingMode === "AUTO"
                   ? "info"
@@ -309,17 +386,17 @@ export function SystemOverview() {
             icon={Fan}
             watermarkKind="fan"
             accentTone={
-              isHardwareDisconnected
+              isHardwareOffline
                 ? "neutral"
                 : telemetry.motorOn
                   ? "blue"
                   : "neutral"
             }
-            activeGlow={!isHardwareDisconnected && telemetry.motorOn}
+            activeGlow={!isHardwareOffline && telemetry.motorOn}
             footerLeft={<span>Commanded PWM (no RPM)</span>}
             footerRight={
               <strong className="font-semibold text-ink tabular-nums">
-                {isHardwareDisconnected
+                {isHardwareOffline
                   ? "--%"
                   : `${telemetry.commandedPwmPercent}%`}
               </strong>

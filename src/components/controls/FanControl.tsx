@@ -26,11 +26,15 @@ export function FanControl() {
     thresholds,
     autoControlPhase,
     dataSourceMode,
+    isHardwareConnected,
+    connectedDevice,
+    hardwareCommandPending,
+    hardwareCommandError,
     setManualMotorOn,
     setManualPwm,
   } = useSimulation();
 
-  const isDisconnected = dataSourceMode === "hardware";
+  const isDisconnected = dataSourceMode === "hardware" && !isHardwareConnected;
   const isAuto = operatingMode === "AUTO";
   const isManual = operatingMode === "MANUAL";
 
@@ -76,24 +80,43 @@ export function FanControl() {
           </p>
         </div>
 
-        {isDisconnected && (
+        {isDisconnected ? (
           <Badge variant="inactive" className="self-start sm:self-auto">
             <WifiOff aria-hidden="true" className="h-3 w-3" />
             <span>HARDWARE DISCONNECTED</span>
           </Badge>
-        )}
+        ) : dataSourceMode === "hardware" ? (
+          <Badge variant="normal" className="self-start sm:self-auto">
+            <span>
+              {hardwareCommandPending
+                ? "Sending Command..."
+                : `Wi-Fi Control · ${connectedDevice?.deviceName ?? "ESP32-S2"}`}
+            </span>
+          </Badge>
+        ) : null}
       </div>
 
       {/* Hardware / Demo Notice */}
-      <div className="flex items-start gap-3 rounded-[18px] border border-line bg-card px-4 py-3 text-xs text-ink-muted">
+      <div
+        className={cn(
+          "flex items-start gap-3 rounded-[18px] border px-4 py-3 text-xs",
+          hardwareCommandError
+            ? "border-[var(--status-error)]/40 bg-[var(--status-error)]/10 text-[#B91C1C] dark:text-[#FB7185]"
+            : "border-line bg-card text-ink-muted"
+        )}
+      >
         <Info
           aria-hidden="true"
           className="mt-0.5 h-4 w-4 shrink-0 text-accent"
         />
         <p>
-          {isDisconnected
-            ? "HARDWARE DISCONNECTED: Motor and mode controls are disabled until an ESP32-S2 controller is connected, or until you enable optional Demo Mode in Settings."
-            : "DEMO MODE: Mode changes, thresholds, and PWM slider commands update the simulated L298N driver state only. No physical motor is connected."}
+          {hardwareCommandError
+            ? hardwareCommandError
+            : isDisconnected
+              ? "HARDWARE DISCONNECTED: Motor and mode controls are disabled until an ESP32-S2 controller is connected via Wi-Fi, or until you enable optional Demo Mode in Settings."
+              : dataSourceMode === "hardware"
+                ? `LIVE HARDWARE MODE: Commands are sent over Wi-Fi to ${connectedDevice?.deviceName ?? "ESP32-S2"} (${connectedDevice?.deviceId ?? ""}) and confirmed upon device acknowledgement.`
+                : "DEMO MODE: Mode changes, thresholds, and PWM slider commands update the simulated L298N driver state only. No physical motor is connected."}
         </p>
       </div>
 

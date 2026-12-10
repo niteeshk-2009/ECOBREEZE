@@ -1,4 +1,8 @@
-export type SensorAvailability = "simulated" | "unavailable" | "disconnected";
+export type SensorAvailability =
+  | "simulated"
+  | "hardware"
+  | "unavailable"
+  | "disconnected";
 
 export type TemperatureStatus = "NORMAL" | "WARNING" | "HIGH" | "UNAVAILABLE";
 

@@ -28,21 +28,37 @@ export function EventLog({
   maxItems = 5,
   title = "Recent Events",
 }: EventLogProps) {
-  const { events, dataSourceMode } = useSimulation();
+  const { events, dataSourceMode, isHardwareConnected } = useSimulation();
 
   const visibleEvents: SystemEvent[] = events.slice(0, maxItems);
+  const showDisconnectedEmpty =
+    dataSourceMode === "hardware" &&
+    !isHardwareConnected &&
+    visibleEvents.length === 0;
 
   return (
     <Card className="flex flex-1 flex-col">
       <CardHeader className="flex flex-row items-center justify-between gap-2 pb-2">
         <CardTitle className="text-base">{title}</CardTitle>
-        <Badge variant={dataSourceMode === "demo" ? "info" : "inactive"}>
-          {dataSourceMode === "demo" ? "Simulated" : "Hardware"}
+        <Badge
+          variant={
+            dataSourceMode === "demo"
+              ? "info"
+              : isHardwareConnected
+                ? "normal"
+                : "inactive"
+          }
+        >
+          {dataSourceMode === "demo"
+            ? "Simulated"
+            : isHardwareConnected
+              ? "ESP32-S2 Live"
+              : "Hardware"}
         </Badge>
       </CardHeader>
 
       <CardContent className="flex flex-1 flex-col">
-        {dataSourceMode === "hardware" ? (
+        {showDisconnectedEmpty ? (
           <div className="flex min-h-36 flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-line bg-card-secondary px-4 text-center">
             <WifiOff
               aria-hidden="true"

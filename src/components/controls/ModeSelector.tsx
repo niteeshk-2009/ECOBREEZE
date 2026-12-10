@@ -6,7 +6,17 @@ import { cn } from "@/lib/utils";
 import type { OperatingMode } from "@/types/system";
 
 export function ModeSelector() {
-  const { operatingMode, setOperatingMode, dataSourceMode } = useSimulation();
+  const {
+    operatingMode,
+    setOperatingMode,
+    dataSourceMode,
+    isHardwareConnected,
+    hardwareCommandPending,
+  } = useSimulation();
+
+  const isDisabled =
+    (dataSourceMode === "hardware" && !isHardwareConnected) ||
+    hardwareCommandPending;
 
   const modes: {
     value: OperatingMode;
@@ -45,7 +55,7 @@ export function ModeSelector() {
             type="button"
             role="radio"
             aria-checked={selected}
-            disabled={dataSourceMode === "hardware"}
+            disabled={isDisabled}
             onClick={() => setOperatingMode(mode.value)}
             className={cn(
               "flex items-start gap-3 rounded-[18px] border p-4 text-left transition-all cursor-pointer disabled:cursor-not-allowed disabled:opacity-55",

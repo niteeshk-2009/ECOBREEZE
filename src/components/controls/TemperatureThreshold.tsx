@@ -28,10 +28,18 @@ export function TemperatureThreshold({
   title = "Temperature Thresholds & Hysteresis",
   description = "Configure automatic fan activation and deactivation temperatures (°C)",
 }: TemperatureThresholdProps) {
-  const { thresholds, applyThresholds, resetThresholds, dataSourceMode } =
-    useSimulation();
+  const {
+    thresholds,
+    applyThresholds,
+    resetThresholds,
+    dataSourceMode,
+    isHardwareConnected,
+    hardwareCommandPending,
+  } = useSimulation();
 
-  const isDisconnected = dataSourceMode === "hardware";
+  const isDisconnected =
+    (dataSourceMode === "hardware" && !isHardwareConnected) ||
+    hardwareCommandPending;
 
   const activationId = useId();
   const deactivationId = useId();

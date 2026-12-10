@@ -31,11 +31,13 @@ export function TemperatureMonitor() {
     humidityStatus,
     temperatureTrend,
     dataSourceMode,
+    isHardwareConnected,
+    connectedDevice,
     toggleDht11Availability,
   } = useSimulation();
 
-  const isDhtUnavailable = telemetry.availability.dht11 !== "simulated";
-  const isDisconnected = dataSourceMode === "hardware";
+  const isDhtUnavailable = telemetry.availability.dht11 === "unavailable";
+  const isDisconnected = dataSourceMode === "hardware" && !isHardwareConnected;
 
   const statusBadge: BadgeProps["variant"] =
     temperatureStatus === "HIGH"
@@ -71,6 +73,17 @@ export function TemperatureMonitor() {
             <WifiOff aria-hidden="true" className="h-3 w-3" />
             <span>HARDWARE DISCONNECTED</span>
           </Badge>
+        ) : dataSourceMode === "hardware" ? (
+          <Badge
+            variant={isDhtUnavailable ? "critical" : "normal"}
+            className="self-start sm:self-auto"
+          >
+            <span>
+              {isDhtUnavailable
+                ? "DHT11 FAULT (ESP32-S2)"
+                : `Wi-Fi Live · ${connectedDevice?.deviceName ?? "ESP32-S2"}`}
+            </span>
+          </Badge>
         ) : (
           <Button
             variant={isDhtUnavailable ? "default" : "outline"}
@@ -100,7 +113,9 @@ export function TemperatureMonitor() {
               <CardDescription>
                 {isDisconnected
                   ? "ESP32-S2 hardware disconnected"
-                  : "Current temperature, humidity, and classification"}
+                  : dataSourceMode === "hardware"
+                    ? "Live DHT11 temperature & humidity from ESP32-S2"
+                    : "Current temperature, humidity, and classification"}
               </CardDescription>
             </div>
             <Badge variant={statusBadge}>{temperatureStatus}</Badge>

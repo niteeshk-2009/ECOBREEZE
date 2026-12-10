@@ -39,6 +39,15 @@ import {
 } from "@/lib/simulation";
 import type { FanOperationCycle } from "@/types/history";
 import type {
+  DeviceHealthStatus,
+  DiscoveryRejectionNotice,
+  EcoBreezeCommandInput,
+  HardwareBackendSnapshot,
+  HardwareConnectionState,
+  HardwareLockSummary,
+  VerifiedEcoBreezeDevice,
+} from "@/types/protocol";
+import type {
   HistoryPoint,
   HumidityStatus,
   ReadingTrend,
@@ -56,6 +65,34 @@ import type {
   SystemEvent,
   ThresholdConfig,
 } from "@/types/system";
+
+const EMPTY_HARDWARE_LOCK: HardwareLockSummary = {
+  locked: false,
+  deviceId: null,
+  ownerSessionMasked: null,
+  ownedByCurrentSession: false,
+  acquiredAt: null,
+  expiresAt: null,
+};
+
+const INITIAL_HARDWARE_SNAPSHOT: HardwareBackendSnapshot = {
+  connectionState: "disconnected",
+  transport: null,
+  connectedDevice: null,
+  verifiedDevices: [],
+  rejectedNotices: [],
+  lock: EMPTY_HARDWARE_LOCK,
+  latestTelemetry: null,
+  telemetryStale: false,
+  deviceHealth: null,
+  uptimeSeconds: null,
+  lastCommunicationAt: null,
+  errorMessage: null,
+  history: [],
+  events: [],
+  fanCycles: [],
+  cloudMqttConfigured: false,
+};
 
 interface SimulationContextValue {
   telemetry: TelemetryReading;
@@ -75,6 +112,32 @@ interface SimulationContextValue {
   humidityTrend: ReadingTrend;
   autoControlPhase: AutoControlPhase;
   systemCondition: SystemCondition;
+  hardwareConnectionState: HardwareConnectionState;
+  isHardwareConnected: boolean;
+  isTelemetryStale: boolean;
+  deviceHealth: DeviceHealthStatus | null;
+  connectedDevice: VerifiedEcoBreezeDevice | null;
+  verifiedDevices: VerifiedEcoBreezeDevice[];
+  rejectedNotices: DiscoveryRejectionNotice[];
+  hardwareLock: HardwareLockSummary;
+  lastCommunicationAt: string | null;
+  hardwareError: string | null;
+  hardwareCommandPending: boolean;
+  hardwareCommandError: string | null;
+  cloudMqttConfigured: boolean;
+  isWifiModalOpen: boolean;
+  openWifiModal: () => void;
+  closeWifiModal: () => void;
+  discoverHardware: (manualAddress?: string) => Promise<void>;
+  connectHardware: (params: {
+    deviceId: string;
+    address?: string;
+    authSecret?: string;
+  }) => Promise<boolean>;
+  disconnectHardware: (deviceId?: string) => Promise<void>;
+  reconnectHardware: (deviceId?: string) => Promise<boolean>;
+  forgetHardwareDevice: (deviceId: string) => Promise<void>;
+  clearHardwareCommandError: () => void;
   pauseSimulation: () => void;
   resumeSimulation: () => void;
   resetSimulation: () => void;
@@ -699,6 +762,57 @@ export function SimulationProvider({
     fanHistoryProvider.saveCycles("hardware", state.hardwareCycles);
   }, [state.demoCycles, state.hardwareCycles, state.hydrated]);
 
+  const [hardwareSnapshot, setHardwareSnapshot] =
+    useState<HardwareBackendSnapshot>(INITIAL_HARDWARE_SNAPSHOT);
+  const [localHardwareConnectionOverride, setLocalHardwareConnectionOverride] =
+    useState<HardwareConnectionState | null>(null);
+  const [hardwareCommandPending, setHardwareCommandPending] = useState(false);
+  const [hardwareCommandError, setHardwareCommandError] = useState<
+    string | null
+  >(null);
+  const [isWifiModalOpen, setIsWifiModalOpen] = useState(false);
+
+  // Sync hardware cycles into isolated client backup whenever backend pushes updates
+  useEffect(() => {
+    if (!state.hydrated) return;
+    if (hardwareSnapshot.fanCycles.length > 0) {
+      fanHistoryProvider.saveCycles("hardware", hardwareSnapshot.fanCycles);
+    }
+  }, [hardwareSnapshot.fanCycles, state.hydrated]);
+
+  // Subscribe to backend hardware SSE stream after client hydration
+  useEffect(() => {
+    if (!state.hydrated) return;
+    let cancelled = false;
+
+    void fetch("/api/hardware/status", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: HardwareBackendSnapshot | null) => {
+        if (!cancelled && data) {
+          setHardwareSnapshot(data);
+        }
+      })
+      .catch(() => undefined);
+
+    const es = new EventSource("/api/hardware/events");
+    const onSnapshot = (event: MessageEvent<string>) => {
+      if (cancelled) return;
+      try {
+        const parsed = JSON.parse(event.data) as HardwareBackendSnapshot;
+        setHardwareSnapshot(parsed);
+      } catch {
+        // Ignore malformed SSE payload
+      }
+    };
+    es.addEventListener("snapshot", onSnapshot);
+
+    return () => {
+      cancelled = true;
+      es.removeEventListener("snapshot", onSnapshot);
+      es.close();
+    };
+  }, [state.hydrated]);
+
   // Periodic simulation tick when Demo Mode is explicitly enabled and running
   useEffect(() => {
     if (!state.config.demoSimulationEnabled || !state.isRunning) {
@@ -712,24 +826,328 @@ export function SimulationProvider({
     return () => window.clearInterval(timer);
   }, [state.config.demoSimulationEnabled, state.isRunning]);
 
+  const effectiveHardwareState: HardwareConnectionState =
+    localHardwareConnectionOverride ?? hardwareSnapshot.connectionState;
+
+  const isHardwareConnected =
+    !state.config.demoSimulationEnabled &&
+    effectiveHardwareState === "connected";
+
   const dataSourceMode: DataSourceMode = state.config.demoSimulationEnabled
     ? "demo"
     : "hardware";
+
+  const connectedDevice = hardwareSnapshot.connectedDevice;
+
+  const activeOperatingMode: OperatingMode =
+    dataSourceMode === "hardware" && connectedDevice
+      ? (hardwareSnapshot.latestTelemetry?.operatingMode ??
+        connectedDevice.operatingState.operatingMode)
+      : state.operatingMode;
+
+  const activeThresholds: ThresholdConfig = useMemo(
+    () =>
+      dataSourceMode === "hardware" && connectedDevice
+        ? {
+            activationTempC: connectedDevice.operatingState.activationTempC,
+            deactivationTempC: connectedDevice.operatingState.deactivationTempC,
+          }
+        : state.config.thresholds,
+    [dataSourceMode, connectedDevice, state.config.thresholds]
+  );
+
+  const activeManualControl: ManualControlState = useMemo(
+    () =>
+      dataSourceMode === "hardware" && connectedDevice
+        ? {
+            motorOn:
+              hardwareSnapshot.latestTelemetry?.motorOn ??
+              connectedDevice.operatingState.motorOn,
+            pwmPercent:
+              hardwareSnapshot.latestTelemetry?.commandedPwmPercent ??
+              connectedDevice.operatingState.commandedPwmPercent,
+          }
+        : state.manualControl,
+    [
+      dataSourceMode,
+      connectedDevice,
+      hardwareSnapshot.latestTelemetry,
+      state.manualControl,
+    ]
+  );
 
   const provider = useMemo(() => {
     if (dataSourceMode === "demo") {
       return new MockTelemetryProvider(state.sim, state.operatingMode);
     }
-    return new Esp32HardwareProviderStub(state.operatingMode);
-  }, [dataSourceMode, state.sim, state.operatingMode]);
+    return new Esp32HardwareProviderStub(activeOperatingMode);
+  }, [dataSourceMode, state.sim, state.operatingMode, activeOperatingMode]);
 
-  const telemetry = useMemo(() => provider.getLatestReading(), [provider]);
-  const providerStatus = provider.status;
+  const telemetry: TelemetryReading = useMemo(() => {
+    if (dataSourceMode === "demo") {
+      return provider.getLatestReading();
+    }
+    if (
+      (effectiveHardwareState === "connected" ||
+        effectiveHardwareState === "reconnecting") &&
+      hardwareSnapshot.latestTelemetry
+    ) {
+      return hardwareSnapshot.latestTelemetry;
+    }
+    return provider.getLatestReading();
+  }, [
+    dataSourceMode,
+    provider,
+    effectiveHardwareState,
+    hardwareSnapshot.latestTelemetry,
+  ]);
 
-  const fanCycles = useMemo(
+  const providerStatus: HardwareProviderStatus = useMemo(() => {
+    if (dataSourceMode === "demo") {
+      return provider.status;
+    }
+    const statusLabels: Record<HardwareConnectionState, string> = {
+      disconnected: "Disconnected",
+      discovering: "Discovering...",
+      connecting: "Connecting...",
+      connected: connectedDevice ? `Connected (${connectedDevice.deviceName})` : "Connected",
+      reconnecting: "Reconnecting...",
+      error: "Connection Error",
+    };
+    return {
+      mode: "hardware",
+      connectionStatus: effectiveHardwareState,
+      controllerName: connectedDevice?.deviceName ?? "ESP32-S2 Development Board",
+      statusLabel: statusLabels[effectiveHardwareState],
+    };
+  }, [dataSourceMode, provider.status, effectiveHardwareState, connectedDevice]);
+
+  const history = useMemo(
     () =>
-      dataSourceMode === "demo" ? state.demoCycles : state.hardwareCycles,
-    [dataSourceMode, state.demoCycles, state.hardwareCycles]
+      dataSourceMode === "demo"
+        ? state.sim.history
+        : hardwareSnapshot.history,
+    [dataSourceMode, state.sim.history, hardwareSnapshot.history]
+  );
+
+  const events = useMemo(
+    () =>
+      dataSourceMode === "demo"
+        ? state.sim.events
+        : hardwareSnapshot.events,
+    [dataSourceMode, state.sim.events, hardwareSnapshot.events]
+  );
+
+  const fanCycles = useMemo(() => {
+    if (dataSourceMode === "demo") {
+      return state.demoCycles;
+    }
+    return hardwareSnapshot.fanCycles.length > 0
+      ? hardwareSnapshot.fanCycles
+      : state.hardwareCycles;
+  }, [
+    dataSourceMode,
+    state.demoCycles,
+    state.hardwareCycles,
+    hardwareSnapshot.fanCycles,
+  ]);
+
+  const openWifiModal = useCallback(() => setIsWifiModalOpen(true), []);
+  const closeWifiModal = useCallback(() => setIsWifiModalOpen(false), []);
+  const clearHardwareCommandError = useCallback(
+    () => setHardwareCommandError(null),
+    []
+  );
+
+  const discoverHardware = useCallback(async (manualAddress?: string) => {
+    setLocalHardwareConnectionOverride("discovering");
+    setHardwareCommandError(null);
+    try {
+      const res = await fetch("/api/hardware/discover", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(
+          manualAddress ? { manualAddress: manualAddress.trim() } : {}
+        ),
+      });
+      const data = (await res.json()) as HardwareBackendSnapshot;
+      setHardwareSnapshot(data);
+    } catch (err) {
+      setHardwareCommandError(
+        err instanceof Error ? err.message : "Wi-Fi discovery failed."
+      );
+    } finally {
+      setLocalHardwareConnectionOverride(null);
+    }
+  }, []);
+
+  const connectHardware = useCallback(
+    async (params: {
+      deviceId: string;
+      address?: string;
+      authSecret?: string;
+    }): Promise<boolean> => {
+      setLocalHardwareConnectionOverride("connecting");
+      setHardwareCommandError(null);
+      try {
+        const res = await fetch("/api/hardware/connect", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(params),
+        });
+        const body = (await res.json()) as HardwareBackendSnapshot & {
+          error?: string;
+          snapshot?: HardwareBackendSnapshot;
+        };
+        if (!res.ok) {
+          if (body.snapshot) {
+            setHardwareSnapshot(body.snapshot);
+          }
+          setHardwareCommandError(
+            body.error ?? "Failed to connect ECOBREEZE hardware."
+          );
+          return false;
+        }
+        // Hardware takes priority and automatically disables Demo Mode
+        dispatch({ type: "SET_DEMO_ENABLED", enabled: false, now: new Date() });
+        setHardwareSnapshot(body);
+        return true;
+      } catch (err) {
+        setHardwareCommandError(
+          err instanceof Error ? err.message : "Failed to connect hardware."
+        );
+        return false;
+      } finally {
+        setLocalHardwareConnectionOverride(null);
+      }
+    },
+    []
+  );
+
+  const disconnectHardware = useCallback(async (deviceId?: string) => {
+    setHardwareCommandError(null);
+    try {
+      const res = await fetch("/api/hardware/disconnect", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(deviceId ? { deviceId } : {}),
+      });
+      const body = (await res.json()) as HardwareBackendSnapshot & {
+        error?: string;
+      };
+      if (!res.ok) {
+        setHardwareCommandError(
+          body.error ?? "Failed to disconnect ECOBREEZE hardware."
+        );
+        return;
+      }
+      // Important: disconnecting hardware NEVER auto-enables Demo Mode
+      setHardwareSnapshot(body);
+    } catch (err) {
+      setHardwareCommandError(
+        err instanceof Error ? err.message : "Failed to disconnect hardware."
+      );
+    }
+  }, []);
+
+  const reconnectHardware = useCallback(
+    async (deviceId?: string): Promise<boolean> => {
+      setLocalHardwareConnectionOverride("reconnecting");
+      setHardwareCommandError(null);
+      try {
+        const res = await fetch("/api/hardware/reconnect", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(deviceId ? { deviceId } : {}),
+        });
+        const body = (await res.json()) as HardwareBackendSnapshot & {
+          error?: string;
+          snapshot?: HardwareBackendSnapshot;
+        };
+        if (!res.ok) {
+          if (body.snapshot) setHardwareSnapshot(body.snapshot);
+          setHardwareCommandError(body.error ?? "Reconnection failed.");
+          return false;
+        }
+        dispatch({ type: "SET_DEMO_ENABLED", enabled: false, now: new Date() });
+        setHardwareSnapshot(body);
+        return true;
+      } catch (err) {
+        setHardwareCommandError(
+          err instanceof Error ? err.message : "Reconnection failed."
+        );
+        return false;
+      } finally {
+        setLocalHardwareConnectionOverride(null);
+      }
+    },
+    []
+  );
+
+  const forgetHardwareDevice = useCallback(async (deviceId: string) => {
+    setHardwareCommandError(null);
+    try {
+      const res = await fetch("/api/hardware/device/remove", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ deviceId }),
+      });
+      const body = (await res.json()) as HardwareBackendSnapshot & {
+        error?: string;
+      };
+      if (!res.ok) {
+        setHardwareCommandError(body.error ?? "Failed to remove device.");
+        return;
+      }
+      setHardwareSnapshot(body);
+    } catch (err) {
+      setHardwareCommandError(
+        err instanceof Error ? err.message : "Failed to remove device."
+      );
+    }
+  }, []);
+
+  const dispatchHardwareCommand = useCallback(
+    async (command: EcoBreezeCommandInput): Promise<boolean> => {
+      if (!connectedDevice) {
+        setHardwareCommandError("No connected ECOBREEZE hardware device.");
+        return false;
+      }
+      setHardwareCommandPending(true);
+      setHardwareCommandError(null);
+      try {
+        const res = await fetch("/api/hardware/command", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            deviceId: connectedDevice.deviceId,
+            command,
+          }),
+        });
+        const body = (await res.json()) as {
+          snapshot?: HardwareBackendSnapshot;
+          error?: string;
+        };
+        if (body.snapshot) {
+          setHardwareSnapshot(body.snapshot);
+        }
+        if (!res.ok) {
+          setHardwareCommandError(
+            body.error ?? "ESP32 command execution failed."
+          );
+          return false;
+        }
+        return true;
+      } catch (err) {
+        setHardwareCommandError(
+          err instanceof Error ? err.message : "Hardware command network error."
+        );
+        return false;
+      } finally {
+        setHardwareCommandPending(false);
+      }
+    },
+    [connectedDevice]
   );
 
   const pauseSimulation = useCallback(() => dispatch({ type: "PAUSE" }), []);
@@ -738,19 +1156,50 @@ export function SimulationProvider({
     () => dispatch({ type: "RESET_SIM", now: new Date() }),
     []
   );
+
   const setOperatingMode = useCallback(
-    (mode: OperatingMode) =>
-      dispatch({ type: "SET_OPERATING_MODE", mode, now: new Date() }),
-    []
+    (mode: OperatingMode) => {
+      if (dataSourceMode === "hardware") {
+        if (!isHardwareConnected) return;
+        void dispatchHardwareCommand({
+          type: "mode_command",
+          operatingMode: mode,
+        });
+        return;
+      }
+      dispatch({ type: "SET_OPERATING_MODE", mode, now: new Date() });
+    },
+    [dataSourceMode, isHardwareConnected, dispatchHardwareCommand]
   );
+
   const setManualMotorOn = useCallback(
-    (on: boolean) => dispatch({ type: "SET_MANUAL_ON", on, now: new Date() }),
-    []
+    (on: boolean) => {
+      if (dataSourceMode === "hardware") {
+        if (!isHardwareConnected) return;
+        void dispatchHardwareCommand({
+          type: "fan_power",
+          motorOn: on,
+        });
+        return;
+      }
+      dispatch({ type: "SET_MANUAL_ON", on, now: new Date() });
+    },
+    [dataSourceMode, isHardwareConnected, dispatchHardwareCommand]
   );
+
   const setManualPwm = useCallback(
-    (pwmPercent: number) =>
-      dispatch({ type: "SET_MANUAL_PWM", pwmPercent, now: new Date() }),
-    []
+    (pwmPercent: number) => {
+      if (dataSourceMode === "hardware") {
+        if (!isHardwareConnected) return;
+        void dispatchHardwareCommand({
+          type: "pwm_command",
+          commandedPwmPercent: Math.max(0, Math.min(100, Math.round(pwmPercent))),
+        });
+        return;
+      }
+      dispatch({ type: "SET_MANUAL_PWM", pwmPercent, now: new Date() });
+    },
+    [dataSourceMode, isHardwareConnected, dispatchHardwareCommand]
   );
 
   const applyThresholds = useCallback(
@@ -759,6 +1208,20 @@ export function SimulationProvider({
       if (!validation.valid) {
         return validation;
       }
+      if (dataSourceMode === "hardware") {
+        if (!isHardwareConnected) {
+          return {
+            valid: false,
+            error: "Connect an ECOBREEZE ESP32 device to update hardware thresholds.",
+          };
+        }
+        void dispatchHardwareCommand({
+          type: "threshold_update",
+          activationTempC: next.activationTempC,
+          deactivationTempC: next.deactivationTempC,
+        });
+        return { valid: true };
+      }
       dispatch({
         type: "APPLY_THRESHOLDS",
         thresholds: next,
@@ -766,7 +1229,7 @@ export function SimulationProvider({
       });
       return { valid: true };
     },
-    []
+    [dataSourceMode, isHardwareConnected, dispatchHardwareCommand]
   );
 
   const resetThresholds = useCallback(() => {
@@ -777,9 +1240,19 @@ export function SimulationProvider({
     dispatch({ type: "SET_DEFAULT_MODE", mode });
   }, []);
 
-  const setDemoSimulationEnabled = useCallback((enabled: boolean) => {
-    dispatch({ type: "SET_DEMO_ENABLED", enabled, now: new Date() });
-  }, []);
+  const setDemoSimulationEnabled = useCallback(
+    (enabled: boolean) => {
+      if (enabled && hardwareSnapshot.lock.locked) {
+        setHardwareCommandError(
+          "Hardware Mode is currently active. Disconnect the ESP32 device before enabling Demo Mode."
+        );
+        return;
+      }
+      setHardwareCommandError(null);
+      dispatch({ type: "SET_DEMO_ENABLED", enabled, now: new Date() });
+    },
+    [hardwareSnapshot.lock.locked]
+  );
 
   const toggleDht11Availability = useCallback(() => {
     dispatch({ type: "TOGGLE_DHT11", now: new Date() });
@@ -791,11 +1264,8 @@ export function SimulationProvider({
 
   const temperatureStatus = useMemo(
     () =>
-      classifyTemperatureStatus(
-        telemetry.temperatureC,
-        state.config.thresholds
-      ),
-    [telemetry.temperatureC, state.config.thresholds]
+      classifyTemperatureStatus(telemetry.temperatureC, activeThresholds),
+    [telemetry.temperatureC, activeThresholds]
   );
 
   const humidityStatus = useMemo(
@@ -803,39 +1273,58 @@ export function SimulationProvider({
     [telemetry.humidityPercent]
   );
 
+  const hardwarePrevPoint =
+    dataSourceMode === "hardware" && history.length >= 2
+      ? history[history.length - 2]
+      : null;
+
   const temperatureTrend = useMemo(
     () =>
       determineReadingTrend(
         telemetry.temperatureC,
-        state.sim.previousTemperatureC,
+        dataSourceMode === "demo"
+          ? state.sim.previousTemperatureC
+          : hardwarePrevPoint?.temperatureC ?? null,
         0.08
       ),
-    [telemetry.temperatureC, state.sim.previousTemperatureC]
+    [
+      telemetry.temperatureC,
+      dataSourceMode,
+      state.sim.previousTemperatureC,
+      hardwarePrevPoint,
+    ]
   );
 
   const humidityTrend = useMemo(
     () =>
       determineReadingTrend(
         telemetry.humidityPercent,
-        state.sim.previousHumidityPercent,
+        dataSourceMode === "demo"
+          ? state.sim.previousHumidityPercent
+          : hardwarePrevPoint?.humidityPercent ?? null,
         0.15
       ),
-    [telemetry.humidityPercent, state.sim.previousHumidityPercent]
+    [
+      telemetry.humidityPercent,
+      dataSourceMode,
+      state.sim.previousHumidityPercent,
+      hardwarePrevPoint,
+    ]
   );
 
   const autoControlPhase = useMemo(
     () =>
       determineAutoControlPhase(
-        state.operatingMode,
+        activeOperatingMode,
         telemetry.temperatureC,
         telemetry.motorOn,
-        state.config.thresholds
+        activeThresholds
       ),
     [
-      state.operatingMode,
+      activeOperatingMode,
       telemetry.temperatureC,
       telemetry.motorOn,
-      state.config.thresholds,
+      activeThresholds,
     ]
   );
 
@@ -845,21 +1334,30 @@ export function SimulationProvider({
         dataSourceMode,
         temperatureStatus,
         availability: telemetry.availability,
+        hardwareConnected: isHardwareConnected,
+        telemetryStale:
+          dataSourceMode === "hardware" && hardwareSnapshot.telemetryStale,
       }),
-    [dataSourceMode, temperatureStatus, telemetry.availability]
+    [
+      dataSourceMode,
+      temperatureStatus,
+      telemetry.availability,
+      isHardwareConnected,
+      hardwareSnapshot.telemetryStale,
+    ]
   );
 
   const value: SimulationContextValue = {
     telemetry,
     providerStatus,
     dataSourceMode,
-    operatingMode: state.operatingMode,
-    thresholds: state.config.thresholds,
-    manualControl: state.manualControl,
+    operatingMode: activeOperatingMode,
+    thresholds: activeThresholds,
+    manualControl: activeManualControl,
     config: state.config,
     isRunning: state.isRunning,
-    history: state.sim.history,
-    events: state.sim.events,
+    history,
+    events,
     fanCycles,
     temperatureStatus,
     humidityStatus,
@@ -867,6 +1365,29 @@ export function SimulationProvider({
     humidityTrend,
     autoControlPhase,
     systemCondition,
+    hardwareConnectionState: effectiveHardwareState,
+    isHardwareConnected,
+    isTelemetryStale:
+      dataSourceMode === "hardware" && hardwareSnapshot.telemetryStale,
+    deviceHealth: hardwareSnapshot.deviceHealth,
+    connectedDevice,
+    verifiedDevices: hardwareSnapshot.verifiedDevices,
+    rejectedNotices: hardwareSnapshot.rejectedNotices,
+    hardwareLock: hardwareSnapshot.lock,
+    lastCommunicationAt: hardwareSnapshot.lastCommunicationAt,
+    hardwareError: hardwareSnapshot.errorMessage,
+    hardwareCommandPending,
+    hardwareCommandError,
+    cloudMqttConfigured: hardwareSnapshot.cloudMqttConfigured,
+    isWifiModalOpen,
+    openWifiModal,
+    closeWifiModal,
+    discoverHardware,
+    connectHardware,
+    disconnectHardware,
+    reconnectHardware,
+    forgetHardwareDevice,
+    clearHardwareCommandError,
     pauseSimulation,
     resumeSimulation,
     resetSimulation,

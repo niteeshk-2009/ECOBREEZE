@@ -25,9 +25,10 @@ export function MotorStatus({ showControlLink = true }: MotorStatusProps) {
     thresholds,
     autoControlPhase,
     dataSourceMode,
+    isHardwareConnected,
   } = useSimulation();
 
-  const isDisconnected = dataSourceMode === "hardware";
+  const isDisconnected = dataSourceMode === "hardware" && !isHardwareConnected;
   const motorActive = !isDisconnected && telemetry.motorOn;
   const pwm = isDisconnected ? 0 : telemetry.commandedPwmPercent;
 

@@ -61,7 +61,13 @@ const DATE_PRESETS: { value: FanDateFilterPreset; label: string }[] = [
 ];
 
 export function FanHistoryView() {
-  const { fanCycles, dataSourceMode, clearDemoFanHistory } = useSimulation();
+  const {
+    fanCycles,
+    dataSourceMode,
+    isHardwareConnected,
+    connectedDevice,
+    clearDemoFanHistory,
+  } = useSimulation();
 
   const [preset, setPreset] = useState<FanDateFilterPreset>("30d");
   const [customStart, setCustomStart] = useState("");
@@ -274,10 +280,20 @@ export function FanHistoryView() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <Badge variant={dataSourceMode === "demo" ? "info" : "inactive"}>
+          <Badge
+            variant={
+              dataSourceMode === "demo"
+                ? "info"
+                : isHardwareConnected
+                  ? "normal"
+                  : "inactive"
+            }
+          >
             {dataSourceMode === "demo"
               ? "Demo Mode (Simulated Records)"
-              : "Hardware Mode (ESP32-S2)"}
+              : isHardwareConnected
+                ? `Hardware Mode (${connectedDevice?.deviceName ?? "ESP32-S2"})`
+                : "Hardware Mode (Disconnected)"}
           </Badge>
 
           {dataSourceMode === "demo" && (
@@ -305,7 +321,7 @@ export function FanHistoryView() {
       </div>
 
       {/* Hardware Mode Notice when Disconnected */}
-      {dataSourceMode === "hardware" && (
+      {dataSourceMode === "hardware" && !isHardwareConnected && (
         <div className="flex flex-col justify-between gap-3 rounded-[18px] border border-line bg-card-secondary px-5 py-3.5 sm:flex-row sm:items-center">
           <div className="flex items-start gap-3">
             <WifiOff

@@ -4,7 +4,14 @@ export type OperatingMode = "AUTO" | "MANUAL";
 
 export type DataSourceMode = "demo" | "hardware";
 
-export type ConnectionStatus = "simulated" | "disconnected";
+export type ConnectionStatus =
+  | "simulated"
+  | "disconnected"
+  | "discovering"
+  | "connecting"
+  | "connected"
+  | "reconnecting"
+  | "error";
 
 export type SystemCondition = "normal" | "warning" | "critical" | "disconnected";
 
@@ -33,8 +40,12 @@ export type SystemEventType =
   | "motor_on"
   | "motor_off"
   | "mode_changed"
+  | "pwm_changed"
   | "sensor_unavailable"
-  | "config_updated";
+  | "config_updated"
+  | "hardware_connected"
+  | "hardware_disconnected"
+  | "comm_error";
 
 export type EventSeverity = "info" | "normal" | "warning" | "critical";
 
